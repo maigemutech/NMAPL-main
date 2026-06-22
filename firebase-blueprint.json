@@ -1,0 +1,149 @@
+{
+  "entities": {
+    "User": {
+      "title": "Staff User",
+      "description": "System users with administrative or staff roles.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "fullName": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "staff"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "Project": {
+      "title": "Real Estate Project",
+      "description": "A collection of properties (e.g., Ziy Estate).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "location": { "type": "string" },
+        "image": { "type": "string" },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["planning", "active", "completed"] },
+        "totalUnits": { "type": "number" },
+        "amenities": { "type": "array", "items": { "type": "string" } },
+        "locationDescription": { "type": "string" },
+        "nearbyLandmarks": { "type": "array", "items": { "type": "string" } },
+        "buildingIntro": { "type": "string" },
+        "buildingTypes": { 
+          "type": "array", 
+          "items": { 
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "description": { "type": "string" }
+            }
+          } 
+        },
+        "brochureUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "location", "status"]
+    },
+    "Property": {
+      "title": "Property Listing",
+      "description": "Details of a property unit or estate.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "projectId": { "type": "string" },
+        "estate": { "type": "string" },
+        "category": { "type": "string", "enum": ["Semi-Detached Terrace (Luxury Plus)", "Semi-Detached Terrace (Luxury)", "Semi-Detached Terrace (Premium)", "Luxury Apartments", "Shops"] },
+        "bedrooms": { "type": "number" },
+        "description": { "type": "string" },
+        "location": { "type": "string" },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "price": { "type": "number" },
+        "status": { "type": "string", "enum": ["available", "pending", "sold"] },
+        "features": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "estate", "category", "price", "status"]
+    },
+    "Application": {
+      "title": "Property Application",
+      "description": "An application submitted by a customer for a property.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "applicationNumber": { "type": "string" },
+        "propertyId": { "type": "string" },
+        "paymentPlan": { "type": "string", "enum": ["100% payment", "Installment"] },
+        "status": { "type": "string", "enum": ["pending", "verified", "approved", "rejected"] },
+        "personalInfo": {
+          "type": "object",
+          "properties": {
+            "fullName": { "type": "string" },
+            "gender": { "type": "string" },
+            "stateOfOrigin": { "type": "string" },
+            "residentialAddress": { "type": "string" },
+            "mobileNumber": { "type": "string" },
+            "email": { "type": "string" }
+          },
+          "required": ["fullName", "mobileNumber", "email"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationNumber", "propertyId", "paymentPlan", "status", "createdAt", "personalInfo"]
+    },
+    "Payment": {
+      "title": "Payment Record",
+      "description": "Records of payments made for applications.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "applicationId": { "type": "string" },
+        "amount": { "type": "number" },
+        "paymentDate": { "type": "string", "format": "date-time" },
+        "proofUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "verified", "failed"] }
+      },
+      "required": ["applicationId", "amount", "paymentDate", "status"]
+    },
+    "Contact": {
+      "title": "Contact Inquiry",
+      "description": "An inquiry message submitted on the contact form.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "phone", "subject", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "System users and roles (Admin/Staff)"
+    },
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Real estate projects/estates"
+    },
+    "/properties/{propertyId}": {
+      "schema": "Property",
+      "description": "Property listings"
+    },
+    "/applications/{applicationId}": {
+      "schema": "Application",
+      "description": "Property applications"
+    },
+    "/payments/{paymentId}": {
+      "schema": "Payment",
+      "description": "Payment records"
+    },
+    "/contacts/{contactId}": {
+      "schema": "Contact",
+      "description": "Contact submissions/inquiries"
+    }
+  }
+}
