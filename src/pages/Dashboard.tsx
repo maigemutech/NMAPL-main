@@ -84,7 +84,7 @@ export default function DashboardPage() {
     title: '',
     projectId: '',
     estate: 'Ziy Estate',
-    category: 'Semi-Detached Terrace (Luxury Plus)',
+    category: 'Semi-Detached Terrace (Luxury)',
     bedrooms: 0,
     description: '',
     location: 'FCT, Abuja',
@@ -501,7 +501,7 @@ export default function DashboardPage() {
 
           <nav className="flex-1 py-6 px-4 space-y-2">
             {[
-              { id: 'applications', label: 'Applications', icon: LayoutDashboard },
+              { id: 'applications', label: 'Request', icon: LayoutDashboard },
               { id: 'properties', label: 'Inventory', icon: Building2 },
               { id: 'projects', label: 'Developments', icon: Briefcase },
               { id: 'inquiries', label: 'Inquiries', icon: Mail },
@@ -591,7 +591,7 @@ export default function DashboardPage() {
                 <div className="text-4xl font-serif italic text-brand-ink">{stat.value}</div>
               </div>
             )) : [
-              { label: 'Total Apps', value: applications.length, trend: 'Operational' },
+              { label: 'Total Request', value: applications.length, trend: 'Operational' },
               { label: 'Pending', value: applications.filter(a => a.status === 'pending').length, trend: 'Awaiting Action' },
               { label: 'Approved', value: applications.filter(a => a.status === 'approved' || a.status === 'verified').length, trend: 'Authorized' },
               { label: 'Inventory', value: properties.length, trend: 'Available Units' },
@@ -651,7 +651,7 @@ export default function DashboardPage() {
                       if (view === 'properties') {
                         setEditingProperty(null);
                         setNewProperty({
-                          title: '', projectId: '', estate: 'Ziy Estate', category: 'Semi-Detached Terrace (Luxury Plus)',
+                          title: '', projectId: '', estate: 'Ziy Estate', category: 'Semi-Detached Terrace (Luxury)',
                           bedrooms: 0, description: '', location: 'FCT, Abuja',
                           images: [], price: 0, status: 'available', features: ''
                         });
@@ -669,7 +669,7 @@ export default function DashboardPage() {
                     }}
                     className="flex items-center gap-2 px-4 py-2 bg-brand-ink text-white text-[9px] uppercase font-bold tracking-widest hover:bg-brand-gold transition-colors"
                   >
-                    <Plus size={14} /> Add {view.slice(0, -1)}
+                    <Plus size={14} /> Add {view === 'properties' ? 'Property' : view.slice(0, -1)}
                   </motion.button>
                 )}
               </AnimatePresence>
@@ -1280,8 +1280,8 @@ export default function DashboardPage() {
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent className="rounded-none">
-                        <SelectItem value="Semi-Detached Terrace (Luxury Plus)">Semi-Detached (Luxury Plus)</SelectItem>
                         <SelectItem value="Semi-Detached Terrace (Luxury)">Semi-Detached (Luxury)</SelectItem>
+                        <SelectItem value="Semi-Detached Terrace (Legendary)">Semi-Detached (Legendary)</SelectItem>
                         <SelectItem value="Semi-Detached Terrace (Premium)">Semi-Detached (Premium)</SelectItem>
                         <SelectItem value="Luxury Apartments">Luxury Apartments</SelectItem>
                         <SelectItem value="Shops">Shops</SelectItem>

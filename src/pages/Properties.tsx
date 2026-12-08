@@ -1,13 +1,12 @@
-import * as React from "react";
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { Link, useSearchParams } from "react-router-dom";
-import { Badge } from "@/components/ui/badge";
-import { Building2, Search, Filter, X } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { db, handleFirestoreError, OperationType } from "@/lib/firebase";
 import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PropertyCard } from "@/components/common/PropertyCard";
 
 export default function PropertiesPage() {
   const [searchParams] = useSearchParams();
@@ -62,25 +61,16 @@ export default function PropertiesPage() {
 
   return (
     <div className="min-h-screen bg-brand-bg pt-24 pb-20">
-      {/* Header */}
-      <section className="px-12 py-24 border-b border-brand-line bg-brand-muted pattern-arabic">
-        <div className="max-w-screen-2xl mx-auto flex flex-col md:flex-row justify-between items-end gap-12">
-          <div className="max-w-2xl">
-            <span className="text-[10px] uppercase tracking-[0.4em] text-brand-ink/40 mb-6 block font-bold">Property Collection 2026</span>
-            <h1 className="text-6xl md:text-8xl font-serif font-bold leading-[0.95] tracking-tighter text-brand-ink">
-              Our <br /> Portfolio.
-            </h1>
-          </div>
-          <div className="flex flex-col gap-4 text-right">
-            <span className="text-[10px] uppercase tracking-widest text-brand-ink/40 font-bold">Active Listings</span>
-            <span className="text-6xl font-serif font-bold leading-none text-brand-gold">{filteredProperties.length}</span>
-          </div>
-        </div>
-      </section>
+      <PageHeader
+        eyebrow="Property Collection 2026"
+        title={<>Our <br /> Portfolio.</>}
+        metric={{ label: 'Active Listings', value: filteredProperties.length }}
+        className="pattern-arabic"
+      />
 
       {/* Filter Bar */}
-      <div className="sticky top-24 z-30 bg-white/90 backdrop-blur-md border-b border-brand-line px-12 h-16 flex items-center overflow-x-auto no-scrollbar">
-        <div className="flex items-center gap-12 text-[10px] uppercase tracking-[0.2em] font-bold">
+      <div className="sticky top-24 z-30 bg-white/95 backdrop-blur-md border-b border-brand-line px-4 md:px-8 min-h-16 flex items-center overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-6 md:gap-10 text-xs uppercase tracking-[0.12em] font-bold">
           <button 
             onClick={() => { setSelectedEstate(null); setSelectedCategory(null); }}
             className={cn("transition-all py-2 whitespace-nowrap", (!selectedEstate && !selectedCategory) ? "text-brand-ink border-b-2 border-brand-gold" : "text-brand-ink/40 hover:text-brand-ink")}
@@ -120,7 +110,7 @@ export default function PropertiesPage() {
           <input 
             type="text" 
             placeholder="SEARCH COLLECTION..." 
-            className="bg-transparent border-none text-[9px] tracking-widest outline-none w-32 focus:w-64 transition-all text-brand-ink font-bold"
+            className="bg-transparent border-none text-xs tracking-[0.08em] outline-none w-36 focus:w-56 transition-all text-brand-ink font-medium"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -128,57 +118,37 @@ export default function PropertiesPage() {
       </div>
 
       {/* Grid */}
-      <section className="px-12 py-12">
+      <section className="px-4 md:px-12 py-8 md:py-12">
         {filteredProperties.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-px bg-brand-line border border-brand-line">
-            {filteredProperties.map((p, index) => (
-              <motion.div
-                key={p.id}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: index * 0.05 }}
-                className="group bg-brand-bg relative flex flex-col h-full border-brand-line"
-              >
-                <Link to={`/properties/${p.id}`} className="flex-1 p-10 flex flex-col justify-between aspect-[3/4.5]">
-                  <div>
-                    <div className="flex justify-between items-start mb-6">
-                      <span className="text-[9px] uppercase tracking-[0.3em] font-bold text-brand-ink/30 hidden">REF. {p.id.slice(0,4)}</span>
-                      <Badge variant="outline" className="text-[8px] uppercase tracking-widest border-brand-gold/30 rounded-none bg-brand-gold/5 text-brand-gold font-bold">
-                        {p.estate}
-                      </Badge>
-                    </div>
-                    <h3 className="text-2xl font-serif font-bold text-brand-ink mb-2 group-hover:text-brand-gold transition-colors">{p.title}</h3>
-                    <p className="text-[10px] uppercase tracking-widest text-brand-ink/50 font-bold">{p.category}</p>
-                  </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+            {filteredProperties.map((p, index) => {
+              const propertiesLeft = allProperties.filter(
+                property => property.estate === p.estate && property.category === p.category && property.status === "available"
+              ).length;
 
-                  <div className="space-y-8">
-                    <div className="aspect-[4/3] bg-brand-muted overflow-hidden relative">
-                      <img 
-                        src={p.images?.[0]} 
-                        alt={p.title} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000"
-                      />
-                      <div className="absolute inset-0 bg-brand-ink/10" />
-                    </div>
-                    <div className="flex justify-between items-center bg-brand-muted p-6 border-l-4 border-brand-gold">
-                      <span className="text-[9px] uppercase tracking-[0.2em] font-extrabold text-brand-ink/30 italic">VALUATION</span>
-                      <span className="text-lg font-serif font-bold text-brand-ink">₦{p.price?.toLocaleString()}</span>
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
+              return (
+                <motion.div
+                  key={p.id}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: index * 0.05 }}
+                  className="h-full"
+                >
+                  <PropertyCard property={p} availableCount={propertiesLeft} />
+                </motion.div>
+              );
+            })}
           </div>
         ) : (
           <div className="py-40 text-center space-y-8">
             <X size={40} className="mx-auto text-brand-ink opacity-10 stroke-[1px]" />
             <div className="space-y-4">
-              <h2 className="text-3xl font-serif font-bold text-brand-ink/60 uppercase tracking-tight">No Results Identified</h2>
-              <p className="text-[10px] uppercase tracking-[0.3em] text-brand-ink/40 font-bold">Try adjusting your filter selection criteria</p>
+              <h2 className="text-2xl md:text-3xl font-serif font-bold text-brand-ink">No properties found</h2>
+              <p className="text-base text-brand-ink/70">Try adjusting your filters or search terms.</p>
             </div>
             <button 
               onClick={() => { setSelectedEstate(null); setSelectedCategory(null); setSearchQuery(""); }}
-              className="px-8 py-3 bg-brand-ink text-white text-[10px] uppercase tracking-widest font-bold hover:bg-brand-gold transition-all"
+              className="px-8 py-3 bg-brand-ink text-white text-xs uppercase tracking-[0.12em] font-bold hover:bg-brand-gold transition-all"
             >
               Reset Filters
             </button>

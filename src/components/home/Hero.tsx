@@ -1,12 +1,14 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import heroImage from '@/images/hero1.png';
+import overviewImage from '@/images/overview.png';
+import mosqueImage from '@/images/mosque.jpg';
 
 const images = [
-  "src/images/logo.jpeg",
-  "src/images/office.jpg",
-  "src/images/overview.png",
-  "src/images/hero1.png"
+  { src: heroImage, alt: 'Modern residential development in Abuja' },
+  { src: overviewImage, alt: 'Aerial view of a residential estate' },
+  { src: mosqueImage, alt: 'Abuja National Mosque' },
 ];
 
 export function Hero() {
@@ -28,18 +30,18 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            <span className="text-[10px] uppercase tracking-[0.4em] text-brand-ink/40 mb-6 md:mb-8 block font-bold">NMA Properties Management Ltd</span>
+            <span className="text-xs uppercase tracking-[0.2em] text-brand-ink/60 mb-6 md:mb-8 block font-bold">NMA Properties Management Ltd</span>
             <h1 className="text-4xl md:text-6xl lg:text-8xl font-serif font-bold leading-[0.95] tracking-tighter mb-6 md:mb-8 text-brand-ink">
               Architectural <br /> Distinction.
             </h1>
-            <p className="text-xs md:text-sm lg:text-base text-brand-ink/70 max-w-sm leading-relaxed mb-8 md:mb-12">
+            <p className="text-sm md:text-base text-brand-ink/75 max-w-lg leading-relaxed mb-8 md:mb-12">
               Our mission is not just to meet the housing gap in Abuja and Nigeria by providing "functional luxury" homes, but to also be a timeless landmark and reference for functionality, quality, beauty, and sustainability.
             </p>
             <div className="flex flex-wrap gap-8 md:gap-12">
-              <Link to="/projects" className="text-[10px] md:text-[11px] uppercase tracking-[0.2em] font-bold text-brand-ink border-b-2 border-brand-gold pb-1 hover:text-brand-gold transition-colors">
+              <Link to="/projects" className="text-xs uppercase tracking-[0.15em] font-bold text-brand-ink border-b-2 border-brand-gold pb-1 hover:text-brand-gold transition-colors">
                 View Properties
               </Link>
-              <Link to="/about" className="text-[10px] md:text-[11px] uppercase tracking-[0.2em] font-bold text-brand-ink border-b-2 border-brand-gold pb-1 hover:text-brand-gold transition-colors">
+              <Link to="/about" className="text-xs uppercase tracking-[0.15em] font-bold text-brand-ink border-b-2 border-brand-gold pb-1 hover:text-brand-gold transition-colors">
                 About Us
               </Link>
             </div>
@@ -49,16 +51,18 @@ export function Hero() {
         <div className="flex-1 bg-brand-muted relative group overflow-hidden h-[40vh] md:h-auto">
           <AnimatePresence mode="wait">
             <motion.div
-              key={index}
+              key={images[index].src}
               initial={{ opacity: 0, scale: 1.1 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 1.5, ease: "easeInOut" }}
               className="absolute inset-0"
             >
-              <img 
-                src={images[index]} 
-                alt="Luxury Architecture"
+              <img
+                src={images[index].src}
+                alt={images[index].alt}
+                fetchPriority={index === 0 ? 'high' : undefined}
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </motion.div>
@@ -66,10 +70,13 @@ export function Hero() {
           <div className="absolute inset-0 bg-brand-ink/10 pointer-events-none" />
           
           <div className="absolute bottom-12 left-12 flex gap-3 z-20">
-            {images.map((_, i) => (
+            {images.map((image, i) => (
               <button 
                 key={i} 
                 onClick={() => setIndex(i)}
+                type="button"
+                aria-label={`Show image ${i + 1}: ${image.alt}`}
+                aria-pressed={i === index}
                 className={`w-12 h-1 transition-all duration-500 ${i === index ? 'bg-brand-gold' : 'bg-white/40'}`}
               />
             ))}

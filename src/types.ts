@@ -11,8 +11,8 @@ export interface UserProfile {
 export type PropertyEstate = 'Ziy Estate' | 'Amariya Estate';
 
 export type PropertyCategory = 
-  | 'Semi-Detached Terrace (Luxury Plus)'
   | 'Semi-Detached Terrace (Luxury)'
+  | 'Semi-Detached Terrace (Legendary)'
   | 'Semi-Detached Terrace (Premium)'
   | 'Luxury Apartments'
   | 'Shops';

@@ -53,7 +53,7 @@
         "title": { "type": "string" },
         "projectId": { "type": "string" },
         "estate": { "type": "string" },
-        "category": { "type": "string", "enum": ["Semi-Detached Terrace (Luxury Plus)", "Semi-Detached Terrace (Luxury)", "Semi-Detached Terrace (Premium)", "Luxury Apartments", "Shops"] },
+        "category": { "type": "string", "enum": ["Semi-Detached Terrace (Luxury)", "Semi-Detached Terrace (Legendary)", "Semi-Detached Terrace (Premium)", "Luxury Apartments", "Shops"] },
         "bedrooms": { "type": "number" },
         "description": { "type": "string" },
         "location": { "type": "string" },

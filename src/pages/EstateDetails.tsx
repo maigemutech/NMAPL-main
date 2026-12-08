@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ESTATES } from '@/constants';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { ArrowLeft, MapPin, FileDown, Loader2 } from 'lucide-react';
+import { ArrowLeft, Building2, MapPin, FileDown, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { db, handleFirestoreError, OperationType } from '@/lib/firebase';
 import { doc, getDoc } from 'firebase/firestore';
@@ -52,7 +52,7 @@ export default function EstateDetailsPage() {
     return (
       <div className="min-h-screen pt-40 flex flex-col items-center justify-center bg-brand-bg text-brand-ink/40">
         <Loader2 className="animate-spin mb-4" size={32} />
-        <span className="text-[10px] uppercase tracking-[0.4em] font-bold">Synchronizing Archives</span>
+        <span className="text-xs uppercase tracking-[0.15em] font-bold">Loading</span>
       </div>
     );
   }
@@ -70,9 +70,9 @@ export default function EstateDetailsPage() {
     <div className="min-h-screen bg-brand-bg pt-24">
       {/* Back Link */}
       <div className="h-16 px-6 md:px-12 border-b border-brand-line flex items-center bg-white/50 backdrop-blur-sm sticky top-24 z-30">
-        <Link to="/projects" className="flex items-center gap-3 text-[10px] uppercase tracking-[0.3em] font-bold text-brand-ink/60 hover:text-brand-ink transition-all">
+        <Link to="/projects" className="flex items-center gap-3 text-xs uppercase tracking-[0.15em] font-bold text-brand-ink/70 hover:text-brand-ink transition-all">
           <ArrowLeft size={14} />
-          Portfolio Index
+          Back
         </Link>
       </div>
 
@@ -81,11 +81,11 @@ export default function EstateDetailsPage() {
         <div className="max-w-screen-2xl mx-auto flex flex-col lg:flex-row gap-12 lg:gap-24 items-center">
           <div className="flex-1 space-y-8 md:space-y-10">
             <div className="space-y-4 text-center lg:text-left">
-              <Badge className="bg-brand-gold/10 text-brand-gold border-brand-gold/30 rounded-none text-[10px] uppercase tracking-[0.2em] px-4 py-1 font-bold">
+              <Badge className="bg-brand-gold/10 text-brand-gold border-brand-gold/30 rounded-none text-xs uppercase tracking-[0.12em] px-4 py-1 font-bold">
                 {estate.status} Development
               </Badge>
               <h1 className="text-4xl md:text-6xl lg:text-8xl font-serif font-bold leading-[0.95] tracking-tighter text-brand-ink">{estate.name}</h1>
-              <div className="flex items-center justify-center lg:justify-start gap-2 text-[11px] uppercase tracking-[0.3em] font-extrabold text-brand-gold">
+              <div className="flex items-center justify-center lg:justify-start gap-2 text-xs uppercase tracking-[0.12em] font-bold text-brand-gold">
                 <MapPin size={14} />
                 {estate.location}
               </div>
@@ -100,7 +100,7 @@ export default function EstateDetailsPage() {
                   download
                   className={cn(
                     buttonVariants(),
-                    "bg-brand-gold hover:bg-brand-ink text-white rounded-none px-10 py-7 text-[11px] uppercase tracking-[0.3em] font-bold transition-all shadow-xl hover:shadow-2xl flex gap-4 w-full md:w-auto h-auto"
+                    "bg-brand-gold hover:bg-brand-ink text-white rounded-none px-10 py-7 text-xs uppercase tracking-[0.15em] font-bold transition-all shadow-xl hover:shadow-2xl flex gap-4 w-full md:w-auto h-auto"
                   )}
                 >
                   <FileDown size={18} />
@@ -111,13 +111,13 @@ export default function EstateDetailsPage() {
           </div>
           <div className="flex-1 w-full max-w-2xl lg:max-w-none">
             {estate.images && estate.images.length > 0 ? (
-              <div className="px-4 md:px-0">
+              <div className="px-0 md:px-0">
                 <Carousel className="w-full">
                   <CarouselContent>
                     {(estate.images || []).map((img: string, index: number) => (
                       <CarouselItem key={index}>
                         <div className="aspect-[16/10] bg-brand-muted relative border border-brand-line overflow-hidden shadow-2xl">
-                          <img src={img} className="w-full h-full object-cover" alt={`${estate.name} view ${index + 1}`} />
+                          <img src={img} loading="lazy" decoding="async" className="w-full h-full object-cover" alt={`${estate.name}, view ${index + 1}`} />
                           <div className="absolute inset-0 bg-brand-ink/5" />
                         </div>
                       </CarouselItem>
@@ -131,8 +131,27 @@ export default function EstateDetailsPage() {
               </div>
             ) : (
               <div className="aspect-[16/10] bg-brand-muted relative border border-brand-line overflow-hidden shadow-2xl">
-                <img src={estate.image || estate.imageUrl} className="w-full h-full object-cover" alt={estate.name} />
-                <div className="absolute inset-0 bg-brand-ink/5" />
+                {estate.image || estate.imageUrl ? (
+                  <>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-brand-ink/50">
+                      <Building2 size={32} aria-hidden="true" />
+                      <span className="text-sm">Project image unavailable</span>
+                    </div>
+                    <img
+                      src={estate.image || estate.imageUrl}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                      className="relative w-full h-full object-cover"
+                      alt={estate.name}
+                    />
+                  </>
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-brand-ink/50">
+                    <Building2 size={32} aria-hidden="true" />
+                    <span className="text-sm">Project image coming soon</span>
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -145,11 +164,11 @@ export default function EstateDetailsPage() {
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col lg:flex-row justify-between items-start gap-12 lg:gap-20 mb-16 md:mb-20">
               <div className="max-w-xl">
-                <span className="text-[10px] uppercase tracking-[0.4em] text-brand-gold font-bold block mb-6">Lifestyle Amenities</span>
+                <span className="text-xs uppercase tracking-[0.2em] text-brand-gold font-bold block mb-6">Lifestyle Amenities</span>
                 <h2 className="text-3xl md:text-6xl font-serif font-bold leading-tight tracking-tighter">Facilities & <br /> Elite Amenities.</h2>
               </div>
               <div className="lg:pt-16 max-w-sm">
-                <p className="text-white/50 text-xs md:text-sm leading-relaxed font-medium uppercase tracking-widest italic">
+                <p className="text-white/75 text-base leading-relaxed">
                   Curated infrastructure designed to elevate the residential experience through technology, wellness, and convenience.
                 </p>
               </div>
@@ -167,7 +186,7 @@ export default function EstateDetailsPage() {
                 >
                   <div className="flex items-start gap-6">
                     <div className="w-1.5 h-6 bg-brand-gold group-hover:h-full transition-all duration-500 shrink-0" />
-                    <p className="text-xs uppercase tracking-[0.2em] font-bold leading-relaxed">{amenity}</p>
+                    <p className="text-base leading-relaxed">{amenity}</p>
                   </div>
                 </motion.div>
               ))}
@@ -181,7 +200,7 @@ export default function EstateDetailsPage() {
         <section className="px-6 md:px-12 py-20 md:py-32 border-t border-brand-line bg-brand-bg">
           <div className="max-w-7xl mx-auto">
             <div className="max-w-3xl mb-16 md:mb-24">
-              <span className="text-[10px] uppercase tracking-[0.4em] text-brand-ink/40 font-bold block mb-6">Residential & Commercial</span>
+              <span className="text-xs uppercase tracking-[0.2em] text-brand-ink/60 font-bold block mb-6">Residential & Commercial</span>
               <h2 className="text-3xl md:text-6xl font-serif font-bold leading-tight tracking-tighter text-brand-ink">Building Types.</h2>
               <p className="text-brand-ink/70 leading-relaxed font-medium mt-8 text-base md:text-lg">
                 {estate.buildingIntro}
@@ -200,10 +219,10 @@ export default function EstateDetailsPage() {
                 >
                   <div className="md:w-64 shrink-0">
                     <h3 className="text-xl font-serif font-bold text-brand-gold italic">{type.title || type.name}</h3>
-                    {type.size && <span className="text-[10px] uppercase tracking-widest font-bold text-brand-ink/30 italic">{type.size}</span>}
+                    {type.size && <span className="text-sm font-semibold text-brand-ink/60">{type.size}</span>}
                   </div>
                   <div className="flex-1">
-                    <p className="text-brand-ink/70 font-medium leading-relaxed uppercase tracking-tighter text-[11px]">
+                    <p className="text-base text-brand-ink/75 leading-relaxed">
                       {type.description}
                     </p>
                   </div>
@@ -220,24 +239,24 @@ export default function EstateDetailsPage() {
           {(estate.locationDescription || (estate.nearbyLandmarks && estate.nearbyLandmarks.length > 0)) && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start">
               <div className="space-y-10">
-                <span className="text-[10px] uppercase tracking-[0.4em] text-brand-ink/40 font-bold block">Strategic Position</span>
+                <span className="text-xs uppercase tracking-[0.2em] text-brand-ink/60 font-bold block">Strategic Position</span>
                 <h2 className="text-3xl md:text-6xl font-serif font-bold leading-tight tracking-tighter text-brand-ink">Connectivity & Locale.</h2>
                 <p className="text-brand-ink/70 leading-relaxed font-medium text-base md:text-lg">
                   {estate.locationDescription}
                 </p>
                 <div className="pt-8 border-t border-brand-line">
-                  <p className="text-xs md:text-sm text-brand-ink/50 leading-relaxed italic">
+                  <p className="text-sm md:text-base text-brand-ink/65 leading-relaxed italic">
                     The estate sits in one of Abuja's strategic transition zones and offers the serenity of a residential suburb with the huge advantage of proximity to a host of public centers and facilities.
                   </p>
                 </div>
               </div>
               <div className="bg-brand-muted p-8 md:p-12 border border-brand-line space-y-12">
-                <h3 className="text-[10px] uppercase tracking-[0.3em] font-bold text-brand-gold">Nearby Landmarks</h3>
+                <h3 className="text-xs uppercase tracking-[0.15em] font-bold text-brand-gold">Nearby Landmarks</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-12">
                   {estate.nearbyLandmarks?.map((landmark: string, i: number) => (
                     <div key={i} className="flex items-center gap-4">
                       <div className="w-1.5 h-1.5 rounded-full bg-brand-gold shrink-0" />
-                      <span className="text-[10px] uppercase tracking-widest font-bold text-brand-ink/60">{landmark}</span>
+                      <span className="text-sm font-medium text-brand-ink/75">{landmark}</span>
                     </div>
                   ))}
                 </div>

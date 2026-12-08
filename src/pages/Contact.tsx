@@ -76,7 +76,7 @@ export default function Contact() {
           <motion.span 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-[10px] uppercase tracking-[0.4em] text-brand-gold font-bold mb-4 block"
+            className="text-xs uppercase tracking-[0.2em] text-brand-gold font-bold mb-4 block"
           >
             Connect With Us
           </motion.span>
@@ -95,41 +95,41 @@ export default function Contact() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2 }}
-            className="space-y-16"
+            className="space-y-12 md:space-y-16"
           >
             <div className="space-y-12">
-              <div className="flex gap-8 group">
+              <div className="flex gap-5 md:gap-8 group">
                 <div className="w-12 h-12 bg-white border border-brand-line flex items-center justify-center text-brand-gold group-hover:bg-brand-gold group-hover:text-white transition-all duration-500">
                   <MapPin size={20} />
                 </div>
-                <div className="space-y-2">
-                  <p className="text-[10px] uppercase tracking-widest font-bold text-brand-ink/40">Our Address</p>
-                  <p className="text-xl font-serif italic text-brand-ink">
+                <div className="min-w-0 space-y-2">
+                  <p className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/60">Our Address</p>
+                  <p className="text-lg md:text-xl font-serif italic text-brand-ink">
                     Abuja National Mosque Complex,<br />
                     Central Business District, Abuja.
                   </p>
                 </div>
               </div>
 
-              <div className="flex gap-8 group">
+              <div className="flex gap-5 md:gap-8 group">
                 <div className="w-12 h-12 bg-white border border-brand-line flex items-center justify-center text-brand-gold group-hover:bg-brand-gold group-hover:text-white transition-all duration-500">
                   <Phone size={20} />
                 </div>
-                <div className="space-y-2">
-                  <p className="text-[10px] uppercase tracking-widest font-bold text-brand-ink/40">Phone Support</p>
-                  <p className="text-xl font-serif italic text-brand-ink">
+                <div className="min-w-0 space-y-2">
+                  <p className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/60">Phone Support</p>
+                  <p className="text-lg md:text-xl font-serif italic text-brand-ink break-words">
                     +234 (0) 906 000 0000
                   </p>
                 </div>
               </div>
 
-              <div className="flex gap-8 group">
+              <div className="flex gap-5 md:gap-8 group">
                 <div className="w-12 h-12 bg-white border border-brand-line flex items-center justify-center text-brand-gold group-hover:bg-brand-gold group-hover:text-white transition-all duration-500">
                   <Mail size={20} />
                 </div>
-                <div className="space-y-2">
-                  <p className="text-[10px] uppercase tracking-widest font-bold text-brand-ink/40">Email Inquiry</p>
-                  <p className="text-xl font-serif italic text-brand-ink">
+                <div className="min-w-0 space-y-2">
+                  <p className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/60">Email Inquiry</p>
+                  <p className="text-lg md:text-xl font-serif italic text-brand-ink break-words">
                     info@nmaproperties.com.ng
                   </p>
                 </div>
@@ -139,15 +139,15 @@ export default function Contact() {
             <div className="p-12 border border-brand-line bg-white/50 space-y-6">
               <div className="flex items-center gap-4 text-brand-gold">
                 <Clock size={20} />
-                <h3 className="text-[10px] uppercase tracking-[0.3em] font-bold">Operating Hours</h3>
+                <h3 className="text-xs uppercase tracking-[0.15em] font-bold">Operating Hours</h3>
               </div>
               <div className="grid grid-cols-2 gap-8">
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest opacity-40 mb-1">Weekdays</p>
+                  <p className="text-xs uppercase tracking-[0.12em] text-brand-ink/60 mb-1">Weekdays</p>
                   <p className="font-serif italic text-lg text-brand-ink">08:00 AM - 05:00 PM</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-widest opacity-40 mb-1">Weekends</p>
+                  <p className="text-xs uppercase tracking-[0.12em] text-brand-ink/60 mb-1">Weekends</p>
                   <p className="font-serif italic text-lg text-brand-ink">Closed</p>
                 </div>
               </div>
@@ -166,7 +166,7 @@ export default function Contact() {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 relative z-10">
               <div className="grid md:grid-cols-2 gap-8">
                 <div className="space-y-3">
-                  <Label htmlFor="name" className={cn("text-[9px] uppercase tracking-[0.2em] font-bold transition-colors duration-300", errors.name ? "text-red-500 opacity-100" : "opacity-40")}>Your Name</Label>
+                  <Label htmlFor="name" className={cn("text-xs uppercase tracking-[0.12em] font-bold transition-colors duration-300", errors.name ? "text-red-500 opacity-100" : "text-brand-ink/70")}>Your Name</Label>
                   <Input 
                     id="name"
                     {...register("name")}
@@ -176,10 +176,10 @@ export default function Contact() {
                       errors.name && "border-red-500/60 focus:ring-red-500/10 focus-visible:ring-red-500/20 focus-visible:border-red-500 text-red-900"
                     )}
                   />
-                  {errors.name && <p className="text-red-500 text-[10px] uppercase tracking-widest">{errors.name.message}</p>}
+                  {errors.name && <p className="text-xs text-red-600">{errors.name.message}</p>}
                 </div>
                 <div className="space-y-3">
-                  <Label htmlFor="email" className={cn("text-[9px] uppercase tracking-[0.2em] font-bold transition-colors duration-300", errors.email ? "text-red-500 opacity-100" : "opacity-40")}>Email Address</Label>
+                  <Label htmlFor="email" className={cn("text-xs uppercase tracking-[0.12em] font-bold transition-colors duration-300", errors.email ? "text-red-500 opacity-100" : "text-brand-ink/70")}>Email Address</Label>
                   <Input 
                     id="email"
                     type="email"
@@ -190,13 +190,13 @@ export default function Contact() {
                       errors.email && "border-red-500/60 focus:ring-red-500/10 focus-visible:ring-red-500/20 focus-visible:border-red-500 text-red-900"
                     )}
                   />
-                  {errors.email && <p className="text-red-500 text-[10px] uppercase tracking-widest">{errors.email.message}</p>}
+                  {errors.email && <p className="text-xs text-red-600">{errors.email.message}</p>}
                 </div>
               </div>
 
               <div className="grid md:grid-cols-2 gap-8">
                 <div className="space-y-3">
-                  <Label htmlFor="phone" className={cn("text-[9px] uppercase tracking-[0.2em] font-bold transition-colors duration-300", errors.phone ? "text-red-500 opacity-100" : "opacity-40")}>Phone Number</Label>
+                  <Label htmlFor="phone" className={cn("text-xs uppercase tracking-[0.12em] font-bold transition-colors duration-300", errors.phone ? "text-red-500 opacity-100" : "text-brand-ink/70")}>Phone Number</Label>
                   <Input 
                     id="phone"
                     type="tel"
@@ -207,10 +207,10 @@ export default function Contact() {
                       errors.phone && "border-red-500/60 focus:ring-red-500/10 focus-visible:ring-red-500/20 focus-visible:border-red-500 text-red-900"
                     )}
                   />
-                  {errors.phone && <p className="text-red-500 text-[10px] uppercase tracking-widest">{errors.phone.message}</p>}
+                  {errors.phone && <p className="text-xs text-red-600">{errors.phone.message}</p>}
                 </div>
                 <div className="space-y-3">
-                  <Label htmlFor="subject" className={cn("text-[9px] uppercase tracking-[0.2em] font-bold transition-colors duration-300", errors.subject ? "text-red-500 opacity-100" : "opacity-40")}>Inquiry Subject</Label>
+                  <Label htmlFor="subject" className={cn("text-xs uppercase tracking-[0.12em] font-bold transition-colors duration-300", errors.subject ? "text-red-500 opacity-100" : "text-brand-ink/70")}>Inquiry Subject</Label>
                   <Select 
                     value={watch("subject")} 
                     onValueChange={(val: string) => setValue("subject", val, { shouldValidate: true })}
@@ -218,24 +218,24 @@ export default function Contact() {
                     <SelectTrigger 
                       id="subject"
                       className={cn(
-                        "bg-brand-bg/50 border-brand-line rounded-none focus:ring-brand-gold/20 h-14 w-full transition-all duration-300 text-[11px] uppercase tracking-widest font-bold",
+                        "bg-brand-bg/50 border-brand-line rounded-none focus:ring-brand-gold/20 h-14 w-full transition-all duration-300 text-sm",
                         errors.subject && "border-red-500/60 focus:ring-red-500/10 focus-visible:ring-red-500/20 focus-visible:border-red-500 text-red-900"
                       )}
                     >
                       <SelectValue placeholder="SELECT SUBJECT" />
                     </SelectTrigger>
                     <SelectContent className="bg-white border-brand-line rounded-none">
-                      <SelectItem value="General Inquiry" className="text-[10px] uppercase tracking-widest font-bold hover:bg-brand-bg">General Inquiry</SelectItem>
-                      <SelectItem value="Property Information" className="text-[10px] uppercase tracking-widest font-bold hover:bg-brand-bg">Property Information</SelectItem>
-                      <SelectItem value="Partnership" className="text-[10px] uppercase tracking-widest font-bold hover:bg-brand-bg">Partnership</SelectItem>
+                      <SelectItem value="General Inquiry" className="text-sm hover:bg-brand-bg">General Inquiry</SelectItem>
+                      <SelectItem value="Property Information" className="text-sm hover:bg-brand-bg">Property Information</SelectItem>
+                      <SelectItem value="Partnership" className="text-sm hover:bg-brand-bg">Partnership</SelectItem>
                     </SelectContent>
                   </Select>
-                  {errors.subject && <p className="text-red-500 text-[10px] uppercase tracking-widest">{errors.subject.message}</p>}
+                  {errors.subject && <p className="text-xs text-red-600">{errors.subject.message}</p>}
                 </div>
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="message" className={cn("text-[9px] uppercase tracking-[0.2em] font-bold transition-colors duration-300", errors.message ? "text-red-500 opacity-100" : "opacity-40")}>Detailed Message</Label>
+                <Label htmlFor="message" className={cn("text-xs uppercase tracking-[0.12em] font-bold transition-colors duration-300", errors.message ? "text-red-500 opacity-100" : "text-brand-ink/70")}>Detailed Message</Label>
                 <Textarea 
                   id="message"
                   {...register("message")}
@@ -245,13 +245,13 @@ export default function Contact() {
                     errors.message && "border-red-500/60 focus:ring-red-500/10 focus-visible:ring-red-500/20 focus-visible:border-red-500 text-red-900"
                   )}
                 />
-                {errors.message && <p className="text-red-500 text-[10px] uppercase tracking-widest">{errors.message.message}</p>}
+                {errors.message && <p className="text-xs text-red-600">{errors.message.message}</p>}
               </div>
 
               <Button 
                 type="submit" 
                 disabled={isSubmitting}
-                className="w-full h-16 bg-brand-ink hover:bg-brand-gold text-white text-[10px] uppercase tracking-[0.3em] font-bold transition-all duration-500 rounded-none shadow-xl shadow-brand-ink/10"
+                className="w-full h-16 bg-brand-ink hover:bg-brand-gold text-white text-xs uppercase tracking-[0.15em] font-bold transition-all duration-500 rounded-none shadow-xl shadow-brand-ink/10"
               >
                 {isSubmitting ? "Transmission in Progress..." : "Submit Inquiry"}
                 <Send size={16} className="ml-3" />

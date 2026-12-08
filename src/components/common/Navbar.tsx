@@ -1,8 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Building2, Menu, X, Home, Info, Briefcase, Phone, User } from 'lucide-react';
+import { Building2, Menu, X, Home, Info, Briefcase, Phone } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import logo from '@/images/logo.jpeg';
 
@@ -34,18 +33,18 @@ export function Navbar() {
         scrolled ? 'bg-white/90 backdrop-blur-md' : 'bg-transparent'
       )}
     >
-      <div className="flex-1 flex items-center justify-between mx-auto">
+      <div className="relative mx-auto flex w-full max-w-screen-2xl items-center justify-between">
         <Link to="/" className="flex items-center gap-2 group">
           <img src={logo} alt="NMA Logo" className="h-12 w-auto object-contain" />
           <div className="w-px h-6 bg-black/10 mx-2" />
           <div className="flex flex-col">
-            <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-brand-ink/80 leading-none">Properties</span>
-            <span className="text-[8px] uppercase tracking-[0.2em] text-brand-ink/40 mt-1">Management Ltd</span>
+            <span className="text-xs font-bold uppercase tracking-[0.15em] text-brand-ink/80 leading-none">Properties</span>
+            <span className="text-[10px] uppercase tracking-[0.12em] text-brand-ink/55 mt-1">Management Ltd</span>
           </div>
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-12 text-[11px] uppercase tracking-[0.2em] font-bold">
+        <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 text-xs uppercase tracking-[0.12em] font-bold lg:flex xl:gap-10">
           {navLinks.map((link) => (
             <Link
               key={link.path}
@@ -64,7 +63,10 @@ export function Navbar() {
 
         {/* Mobile Toggle */}
         <button
-          className="md:hidden p-2"
+          type="button"
+          aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={isOpen}
+          className="p-3 lg:hidden"
           onClick={() => setIsOpen(!isOpen)}
         >
           {isOpen ? <X size={20} /> : <Menu size={20} />}
@@ -78,7 +80,7 @@ export function Navbar() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="absolute top-full left-0 right-0 bg-white shadow-xl p-6 flex flex-col gap-4 border-t border-gray-100 md:hidden"
+            className="absolute top-full left-0 right-0 bg-white shadow-xl p-6 flex flex-col gap-2 border-t border-gray-100 lg:hidden"
           >
             {navLinks.map((link) => (
               <Link
@@ -86,7 +88,7 @@ export function Navbar() {
                 to={link.path}
                 onClick={() => setIsOpen(false)}
                 className={cn(
-                  'flex items-center gap-3 p-3 rounded-xl transition-colors',
+                  'flex items-center gap-3 p-3 min-h-12 rounded-xl transition-colors text-sm',
                   location.pathname === link.path
                     ? 'bg-emerald-50 text-emerald-700'
                     : 'text-gray-600 hover:bg-gray-50'

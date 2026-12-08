@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { db, handleFirestoreError, OperationType, auth } from "@/lib/firebase";
 import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot } from "firebase/firestore";
-import { ChevronRight, ArrowLeft, Check, Loader2 } from "lucide-react";
+import { Building2, ChevronRight, ArrowLeft, Check, Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +36,8 @@ export default function ApplicationPage() {
   const propertyIdFromUrl = searchParams.get('property') || "";
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsError, setTermsError] = useState(false);
   const [applicationId, setApplicationId] = useState<string | null>(null);
   const [properties, setProperties] = useState<any[]>([]);
   const navigate = useNavigate();
@@ -110,6 +112,11 @@ export default function ApplicationPage() {
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
+    if (!termsAccepted) {
+      setTermsError(true);
+      toast.error("Please accept the Terms and Conditions before submitting.");
+      return;
+    }
 
     const result = await trigger();
     if (!result) {
@@ -129,16 +136,16 @@ export default function ApplicationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-brand-bg pt-24 pb-20 px-12">
+    <div className="min-h-screen bg-brand-bg pt-24 pb-20 px-6 md:px-12">
       <div className="max-w-4xl mx-auto flex flex-col min-h-[calc(100vh-200px)]">
         {/* Progress */}
-        <div className="mb-20 flex justify-between items-center">
-          <div className="flex gap-12 text-[10px] uppercase tracking-[0.4em] font-bold">
+        <div className="mb-12 md:mb-20 flex flex-wrap justify-between items-center gap-4">
+          <div className="flex flex-wrap gap-3 md:gap-8 text-xs uppercase tracking-[0.12em] font-bold">
             <span className={cn("transition-opacity", step === 1 ? "opacity-100" : "opacity-20")}>01 Identity</span>
             <span className={cn("transition-opacity", step === 2 ? "opacity-100" : "opacity-20")}>02 Selection</span>
             <span className={cn("transition-opacity", step === 3 ? "opacity-100" : "opacity-20")}>03 Confirm</span>
           </div>
-          <div className="text-[10px] uppercase tracking-widest text-black/40">Step {step} of 3</div>
+          <div className="text-xs uppercase tracking-[0.12em] text-brand-ink/60">Step {step} of 3</div>
         </div>
 
         <form onSubmit={handleFormSubmit} className="flex-1 flex flex-col justify-center">
@@ -152,54 +159,56 @@ export default function ApplicationPage() {
                 className="space-y-12"
               >
                 <div className="max-w-xl">
-                  <h1 className="text-6xl font-serif font-bold leading-none tracking-tighter mb-6 text-brand-ink">Client <br /> Registration.</h1>
-                  <p className="text-sm text-brand-ink/50 leading-relaxed font-bold uppercase tracking-wider">Required identity parameters for the initial application phase.</p>
+                  <h1 className="text-4xl md:text-6xl font-serif font-bold leading-tight tracking-tight mb-6 text-brand-ink">Client <br /> Registration.</h1>
+                  <p className="text-base text-brand-ink/70 leading-relaxed">Required for the initial application phase.</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
                   <div className="space-y-2">
-                    <Label className="text-[9px] uppercase tracking-[0.2em] font-bold opacity-40">Full Legal Name</Label>
-                    <Input {...register("fullName")} className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-10 focus-visible:ring-0 focus-visible:border-brand-gold transition-all font-bold text-[11px]" placeholder="EX: ABUBAKAR MUSA" />
-                    {errors.fullName && <p className="text-[9px] text-red-500 uppercase tracking-widest">{errors.fullName.message}</p>}
+                    <Label className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/70">Full Legal Name</Label>
+                    <Input {...register("fullName")} className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-12 focus-visible:ring-0 focus-visible:border-brand-gold transition-all text-base" placeholder="e.g. Abubakar Musa" />
+                    {errors.fullName && <p className="text-xs text-red-600">{errors.fullName.message}</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[9px] uppercase tracking-[0.2em] font-bold opacity-40">Email Address</Label>
-                    <Input {...register("email")} className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-10 focus-visible:ring-0 focus-visible:border-brand-gold transition-all font-bold text-[11px]" placeholder="USER@EMAIL.COM" />
-                    {errors.email && <p className="text-[9px] text-red-500 uppercase tracking-widest">{errors.email.message}</p>}
+                    <Label className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/70">Email Address</Label>
+                    <Input {...register("email")} className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-12 focus-visible:ring-0 focus-visible:border-brand-gold transition-all text-base" placeholder="you@example.com" />
+                    {errors.email && <p className="text-xs text-red-600">{errors.email.message}</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[9px] uppercase tracking-[0.2em] font-bold opacity-40">Contact Number</Label>
-                    <Input {...register("phone")} className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-10 focus-visible:ring-0 focus-visible:border-brand-gold transition-all font-bold text-[11px]" placeholder="+234 ..." />
-                    {errors.phone && <p className="text-[9px] text-red-500 uppercase tracking-widest">{errors.phone.message}</p>}
+                    <Label className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/70">Contact Number</Label>
+                    <Input {...register("phone")} className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-12 focus-visible:ring-0 focus-visible:border-brand-gold transition-all text-base" placeholder="+234 ..." />
+                    {errors.phone && <p className="text-xs text-red-600">{errors.phone.message}</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[9px] uppercase tracking-[0.2em] font-bold opacity-40">Gender</Label>
-                    <Select onValueChange={(val: string) => setValue("gender", val, { shouldValidate: true })}>
-                      <SelectTrigger className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-10 focus:ring-0 focus:border-brand-gold transition-all text-[11px] uppercase tracking-widest font-bold">
+                    <Label className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/70">Gender</Label>
+                    <Select onValueChange={(val: string | null) => {
+                      if (val !== null) setValue("gender", val, { shouldValidate: true });
+                    }}>
+                      <SelectTrigger className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-12 focus:ring-0 focus:border-brand-gold transition-all text-sm">
                         <SelectValue placeholder="SELECT GENDER" />
                       </SelectTrigger>
-                      <SelectContent className="rounded-none border-brand-line text-[10px] uppercase tracking-widest font-bold">
+                      <SelectContent className="rounded-none border-brand-line text-sm">
                         <SelectItem value="male">MALE</SelectItem>
                         <SelectItem value="female">FEMALE</SelectItem>
                         <SelectItem value="other">OTHER</SelectItem>
                       </SelectContent>
                     </Select>
-                    {errors.gender && <p className="text-[9px] text-red-500 uppercase tracking-widest">{errors.gender.message}</p>}
+                    {errors.gender && <p className="text-xs text-red-600">{errors.gender.message}</p>}
                   </div>
                   <div className="space-y-2 md:col-span-1">
-                    <Label className="text-[9px] uppercase tracking-[0.2em] font-bold opacity-40">State of Origin</Label>
-                    <Input {...register("stateOfOrigin")} className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-10 focus-visible:ring-0 focus-visible:border-brand-gold transition-all font-bold text-[11px]" placeholder="ABUJA, FCT" />
-                    {errors.stateOfOrigin && <p className="text-[9px] text-red-500 uppercase tracking-widest">{errors.stateOfOrigin.message}</p>}
+                    <Label className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/70">State of Origin</Label>
+                    <Input {...register("stateOfOrigin")} className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-12 focus-visible:ring-0 focus-visible:border-brand-gold transition-all text-base" placeholder="State, country" />
+                    {errors.stateOfOrigin && <p className="text-xs text-red-600">{errors.stateOfOrigin.message}</p>}
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <Label className="text-[9px] uppercase tracking-[0.2em] font-bold opacity-40">Residential Address</Label>
-                    <Input {...register("address")} className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-10 focus-visible:ring-0 focus-visible:border-brand-gold transition-all font-bold text-[11px]" placeholder="STREET ADDRESS, CITY" />
-                    {errors.address && <p className="text-[9px] text-red-500 uppercase tracking-widest">{errors.address.message}</p>}
+                    <Label className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/70">Residential Address</Label>
+                    <Input {...register("address")} className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-12 focus-visible:ring-0 focus-visible:border-brand-gold transition-all text-base" placeholder="Street address, city" />
+                    {errors.address && <p className="text-xs text-red-600">{errors.address.message}</p>}
                   </div>
                 </div>
 
                 <div className="pt-12">
-                  <button type="button" onClick={nextStep} className="group flex items-center gap-6 text-[11px] uppercase tracking-[0.3em] font-bold text-brand-ink">
+                  <button type="button" onClick={nextStep} className="group flex items-center gap-4 text-xs uppercase tracking-[0.15em] font-bold text-brand-ink">
                     Continue to Selection
                     <div className="w-12 h-12 rounded-full border border-brand-line flex items-center justify-center group-hover:bg-brand-gold group-hover:border-brand-gold group-hover:text-white transition-all">
                       <ChevronRight size={16} />
@@ -218,43 +227,45 @@ export default function ApplicationPage() {
                 className="space-y-12"
               >
                 <div className="max-w-xl">
-                  <h1 className="text-6xl font-serif font-bold leading-none tracking-tighter mb-6 text-brand-ink">Unit <br /> Selection.</h1>
-                  <p className="text-sm text-brand-ink/50 leading-relaxed font-bold uppercase tracking-wider">Select your preferred property and payment configuration.</p>
+                  <h1 className="text-4xl md:text-6xl font-serif font-bold leading-tight tracking-tight mb-6 text-brand-ink">Unit <br /> Selection.</h1>
+                  <p className="text-base text-brand-ink/70 leading-relaxed">Select your preferred property and payment configuration.</p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                   <div className="space-y-12">
                     <div className="space-y-4">
-                      <Label className="text-[9px] uppercase tracking-[0.2em] font-bold opacity-40">Property Name</Label>
-                      <Select defaultValue={propertyIdFromUrl} onValueChange={(val: string) => setValue("propertyId", val, { shouldValidate: true })}>
-                        <SelectTrigger className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-12 focus:ring-0 focus:border-brand-gold transition-all text-[11px] uppercase tracking-widest font-bold">
+                      <Label className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/70">Property Name</Label>
+                      <Select defaultValue={propertyIdFromUrl} onValueChange={(val: string | null) => {
+                        if (val !== null) setValue("propertyId", val, { shouldValidate: true });
+                      }}>
+                        <SelectTrigger className="rounded-none border-t-0 border-x-0 border-b border-brand-line bg-transparent px-0 h-12 focus:ring-0 focus:border-brand-gold transition-all text-sm">
                           <SelectValue placeholder="SELECT PROPERTY">
                             {selectedProperty ? `${selectedProperty.title}` : undefined}
                           </SelectValue>
                         </SelectTrigger>
-                        <SelectContent className="rounded-none border-brand-line text-[10px] uppercase tracking-widest font-bold">
+                        <SelectContent className="rounded-none border-brand-line text-sm">
                           {allProperties.map(p => (
                             <SelectItem key={p.id} value={p.id}>{p.title} — {p.estate}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
-                      {errors.propertyId && <p className="text-[9px] text-red-500 uppercase tracking-widest">{errors.propertyId.message}</p>}
+                      {errors.propertyId && <p className="text-xs text-red-600">{errors.propertyId.message}</p>}
                     </div>
 
                     <div className="space-y-4">
-                      <Label className="text-[9px] uppercase tracking-[0.2em] font-bold opacity-40">Payment Plan</Label>
+                      <Label className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/70">Payment Plan</Label>
                       <div className="flex gap-px bg-brand-line border border-brand-line">
                         <button 
                           type="button"
                           onClick={() => setValue("paymentPlan", "100%", { shouldValidate: true })}
-                          className={cn("flex-1 py-5 text-[10px] uppercase tracking-widest font-bold transition-all", watch("paymentPlan") === "100%" ? "bg-brand-ink text-white" : "bg-brand-bg text-brand-ink opacity-40 hover:opacity-70")}
+                          className={cn("flex-1 py-5 text-xs uppercase tracking-[0.1em] font-bold transition-all", watch("paymentPlan") === "100%" ? "bg-brand-ink text-white" : "bg-brand-bg text-brand-ink/70 hover:bg-brand-ink/5")}
                         >
                           Outright (100%)
                         </button>
                         <button 
                           type="button"
                           onClick={() => setValue("paymentPlan", "Installments", { shouldValidate: true })}
-                          className={cn("flex-1 py-5 text-[10px] uppercase tracking-widest font-bold transition-all", watch("paymentPlan") === "Installments" ? "bg-brand-ink text-white" : "bg-brand-bg text-brand-ink opacity-40 hover:opacity-70")}
+                          className={cn("flex-1 py-5 text-xs uppercase tracking-[0.1em] font-bold transition-all", watch("paymentPlan") === "Installments" ? "bg-brand-ink text-white" : "bg-brand-bg text-brand-ink/70 hover:bg-brand-ink/5")}
                         >
                           Installments
                         </button>
@@ -262,42 +273,84 @@ export default function ApplicationPage() {
                     </div>
                   </div>
 
-                  <div className="p-10 bg-brand-muted border-l-4 border-brand-gold space-y-8">
-                    <span className="text-[9px] uppercase tracking-widest font-bold text-brand-ink/30">Order Summary</span>
+                  <div className="p-6 md:p-10 bg-brand-muted border-l-4 border-brand-gold space-y-8">
+                    <span className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/60">Order Summary</span>
                     {selectedProperty ? (
                       <div className="space-y-6">
                         <div className="aspect-video bg-brand-bg relative overflow-hidden">
-                          <img src={selectedProperty.images?.[0]} className="w-full h-full object-cover" alt="" />
-                          <div className="absolute inset-0 bg-brand-ink/5" />
+                          {selectedProperty.images?.[0] ? (
+                            <>
+                              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-brand-ink/50">
+                                <Building2 size={28} aria-hidden="true" />
+                                <span className="text-sm">Property image unavailable</span>
+                              </div>
+                              <img
+                                src={selectedProperty.images[0]}
+                                className="relative z-10 w-full h-full object-cover"
+                                loading="lazy"
+                                decoding="async"
+                                onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                                alt={`${selectedProperty.title}, property preview`}
+                              />
+                            </>
+                          ) : (
+                            <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-brand-ink/50">
+                              <Building2 size={28} aria-hidden="true" />
+                              <span className="text-sm">Property image coming soon</span>
+                            </div>
+                          )}
                         </div>
                         <div className="space-y-1">
                           <h4 className="font-serif font-bold text-xl text-brand-ink">{selectedProperty.title}</h4>
-                          <p className="text-[10px] uppercase tracking-widest text-brand-ink/50 font-bold">{selectedProperty.category}</p>
+                          <p className="text-sm uppercase tracking-[0.1em] text-brand-ink/70 font-semibold">{selectedProperty.category}</p>
                         </div>
                         <div className="pt-6 border-t border-brand-line flex justify-between items-center">
-                          <span className="text-[9px] uppercase tracking-widest font-extrabold text-brand-ink/30 italic">VALUATION</span>
-                          <span className="text-xl font-serif font-bold text-brand-ink">₦{selectedProperty.price?.toLocaleString()}</span>
+                          <span className="text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/60">Price</span>
+                          <span className="text-xl font-serif font-bold text-brand-ink">
+                            {selectedProperty.price != null ? `₦${selectedProperty.price.toLocaleString()}` : 'Contact for price'}
+                          </span>
                         </div>
                       </div>
-                    ) : <p className="text-[10px] uppercase tracking-widest opacity-20 font-bold italic">Awaiting Selection...</p>}
+                    ) : <p className="text-sm text-brand-ink/65">Select a property to see its summary.</p>}
                   </div>
                 </div>
 
-                <div className="pt-12 flex items-center justify-between">
-                  <button type="button" onClick={prevStep} className="flex items-center gap-4 text-[10px] uppercase tracking-[0.3em] font-bold text-brand-ink/40 hover:text-brand-ink transition-colors">
+                <div className="pt-12 space-y-6">
+                  <div className="space-y-2">
+                    <label htmlFor="terms-accepted" className="flex items-start gap-3 text-sm leading-relaxed text-brand-ink/75 cursor-pointer">
+                      <input
+                        id="terms-accepted"
+                        type="checkbox"
+                        checked={termsAccepted}
+                        aria-invalid={termsError}
+                        aria-describedby={termsError ? "terms-error" : undefined}
+                        onChange={(event) => {
+                          setTermsAccepted(event.target.checked);
+                          if (event.target.checked) setTermsError(false);
+                        }}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-brand-ink"
+                      />
+                      <span>I have read and agree to the Terms and Conditions.</span>
+                    </label>
+                    {termsError && <p id="terms-error" className="pl-7 text-xs text-red-600">Please accept the Terms and Conditions to continue.</p>}
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                  <button type="button" onClick={prevStep} className="flex items-center gap-4 text-xs uppercase tracking-[0.12em] font-bold text-brand-ink/60 hover:text-brand-ink transition-colors">
                     <ArrowLeft size={14} />
                     Identity Phase
                   </button>
                   <button 
                     type="submit" 
                     disabled={isSubmitting}
-                    className="group flex items-center gap-6 text-[11px] uppercase tracking-[0.3em] font-bold disabled:opacity-20 text-brand-ink"
+                    className="group flex items-center gap-4 text-xs uppercase tracking-[0.12em] font-bold disabled:opacity-40 text-brand-ink"
                   >
                     {isSubmitting ? "Committing..." : "Submit Application"}
                     <div className="w-12 h-12 rounded-full border border-brand-line flex items-center justify-center group-hover:bg-brand-ink group-hover:border-brand-ink group-hover:text-white transition-all">
                       {isSubmitting ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
                     </div>
                   </button>
+                  </div>
                 </div>
               </motion.div>
             )}
@@ -322,8 +375,8 @@ export default function ApplicationPage() {
                   </div>
                 </div>
                 <div className="pt-12 flex justify-center gap-12">
-                  <Link to="/" className="text-[10px] uppercase tracking-[0.3em] font-bold border-b-2 border-brand-gold pb-1 hover:text-brand-gold transition-colors text-brand-ink">Return Home</Link>
-                  <Link to="/properties" className="text-[10px] uppercase tracking-[0.3em] font-bold border-b-2 border-brand-gold pb-1 hover:text-brand-gold transition-colors text-brand-ink">Continue Browsing</Link>
+                  <Link to="/" className="text-xs uppercase tracking-[0.12em] font-bold border-b-2 border-brand-gold pb-1 hover:text-brand-gold transition-colors text-brand-ink">Return Home</Link>
+                  <Link to="/properties" className="text-xs uppercase tracking-[0.12em] font-bold border-b-2 border-brand-gold pb-1 hover:text-brand-gold transition-colors text-brand-ink">Continue Browsing</Link>
                 </div>
               </motion.div>
             )}

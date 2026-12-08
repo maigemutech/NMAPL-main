@@ -1,5 +1,6 @@
 import { ShieldCheck, Calendar, Award, Headphones } from 'lucide-react';
 import { motion } from 'motion/react';
+import mosqueImage from '@/images/mosque.jpg';
 
 const features = [
   {
@@ -30,38 +31,45 @@ export function WhyChooseUs() {
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
           <div>
-            <span className="text-[10px] uppercase tracking-[0.4em] text-black/40 mb-6 block">Company Values</span>
+            <span className="text-xs uppercase tracking-[0.2em] text-brand-ink/60 mb-6 block font-bold">Company Values</span>
             <h2 className="text-4xl md:text-5xl font-serif font-light italic leading-tight tracking-tighter mb-8 self-start">
               Designed for Living, <br /> Built for Legacy.
             </h2>
-            <p className="text-sm text-black/60 leading-relaxed max-w-sm mb-12">
+            <p className="text-base text-brand-ink/70 leading-relaxed max-w-lg mb-10">
               As a subsidiary of Abuja National Mosque Management Board, our commitment to integrity and architectural excellence is reflected in every monolithic form we build.
             </p>
-            <div className="flex flex-col gap-6">
-              {['Secure Environment', 'Flexible Payment Plans', 'Premium Quality', 'Expert Management'].map((text, i) => (
-                <div key={i} className="flex items-center gap-4 group">
-                  <div className="w-8 h-px bg-black/20 group-hover:w-12 transition-all duration-500" />
-                  <span className="text-[11px] uppercase tracking-[0.2em] font-bold text-black/80">{text}</span>
+            <div className="grid gap-5">
+              {features.map(({ icon: Icon, title, description }) => (
+                <div key={title} className="flex items-start gap-4">
+                  <div className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center bg-white text-brand-gold border border-brand-line">
+                    <Icon size={20} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-semibold text-brand-ink">{title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-brand-ink/70">{description}</p>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="relative aspect-square">
-            <div className="absolute inset-4 border border-black/5 z-0" />
+          <div className="relative aspect-[4/3]">
+            <div className="absolute inset-3 border border-brand-ink/10 z-0" />
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               whileInView={{ scale: 1, opacity: 1 }}
               viewport={{ once: true }}
-              className="relative z-10 w-full h-full p-12"
+              className="relative z-10 w-full h-full p-6 md:p-8"
             >
-              <div className="w-full h-full bg-[#F0F0EE] flex items-center justify-center relative overflow-hidden">
-                <img 
-                  src="\src\images\mosque.jpg" 
-                  className="w-full h-full object-cover opacity-50 grayscale" 
-                  alt="Architecture Detail" 
+              <div className="w-full h-full bg-brand-muted relative overflow-hidden">
+                <img
+                  src={mosqueImage}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover"
+                  alt="Exterior of the Abuja National Mosque"
                 />
-                
+                <div className="absolute inset-0 bg-brand-ink/5" aria-hidden="true" />
               </div>
             </motion.div>
           </div>
