@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Building2, ChevronRight, MapPin, Maximize2, Bed, Bath, Shield, CreditCard, FileText, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { db, handleFirestoreError, OperationType } from "@/lib/firebase";
+import { getPropertyInventory } from "@/lib/propertyInventory";
+import { PropertyAvailability } from "@/components/common/PropertyAvailability";
 import { doc, getDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import {
@@ -69,6 +71,7 @@ export default function PropertyDetailsPage() {
   }
 
   const propertyImages = property.images || [];
+  const inventory = getPropertyInventory(property);
 
   return (
     <div className="min-h-screen bg-brand-bg pt-24">
@@ -169,6 +172,15 @@ export default function PropertyDetailsPage() {
                   <span className="text-lg font-serif font-bold text-brand-gold">{property.price != null ? `₦${property.price.toLocaleString()}` : 'Contact for price'}</span>
                 </div>
               </div>
+
+              {inventory && (
+                <div className="mt-6">
+                  <PropertyAvailability
+                    totalUnits={inventory.totalUnits}
+                    soldUnits={inventory.soldUnits}
+                  />
+                </div>
+              )}
             </div>
 
             <div className="space-y-6">
@@ -179,12 +191,21 @@ export default function PropertyDetailsPage() {
             </div>
 
             <div className="space-y-6 pt-8">
-              <Link to={`/application?property=${property.id}`} className="w-full block bg-brand-ink text-white text-center py-5 text-xs uppercase tracking-[0.15em] font-bold hover:bg-brand-gold transition-all shadow-xl shadow-brand-ink/10">
-                Apply For This Property
-              </Link>
+              {inventory?.availableUnits ? (
+                <Link to={`/application?property=${property.id}`} className="w-full block bg-brand-ink text-white text-center py-5 text-xs uppercase tracking-[0.15em] font-bold hover:bg-brand-gold transition-all shadow-xl shadow-brand-ink/10">
+                  Apply For This Property
+                </Link>
+              ) : (
+                <div className="w-full border border-brand-line bg-brand-muted py-5 text-center text-xs uppercase tracking-[0.15em] font-bold text-brand-ink/60">
+                  {inventory ? "Currently sold out" : "Availability being confirmed"}
+                </div>
+              )}
               <Link to="/contact" className="w-full block border-2 border-brand-ink text-brand-ink text-center py-5 text-xs uppercase tracking-[0.15em] font-bold hover:bg-brand-ink hover:text-white transition-all">
                 Request Catalogue
               </Link>
+              <p className="text-xs leading-relaxed text-brand-ink/60">
+                Submitting an application is an enquiry and does not reserve a unit. Availability is confirmed by our team.
+              </p>
             </div>
 
             <div className="pt-16 border-t border-brand-line">

@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { LogOut, Filter, CheckCircle, XCircle, Clock, Search, ChevronDown, ShieldAlert, Users, Plus, Trash2, Pencil, Database, LayoutDashboard, Building2, Briefcase, FileText, Menu, X, Mail } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { getPropertyInventory } from "@/lib/propertyInventory";
 import { useSidebar } from "@/context/SidebarContext";
 import { ImageUpload } from "@/components/ImageUpload";
 import { FileUpload } from "@/components/FileUpload";
@@ -91,6 +92,8 @@ export default function DashboardPage() {
     images: [] as string[], 
     price: 0,
     status: 'available' as 'available' | 'pending' | 'sold',
+    totalUnits: 1,
+    soldUnits: 0,
     features: '' 
   });
 
@@ -122,6 +125,7 @@ export default function DashboardPage() {
         const docId = prop.id;
         // @ts-ignore
         const { id, ...data } = prop;
+        const inventory = getPropertyInventory(prop);
         
         // Map estate name to project ID
         let projectId = '';
@@ -131,6 +135,8 @@ export default function DashboardPage() {
         await setDoc(doc(db, "properties", docId as string), {
           ...data,
           projectId,
+          totalUnits: inventory?.totalUnits ?? 1,
+          soldUnits: inventory?.soldUnits ?? 0,
           createdAt: serverTimestamp()
         }, { merge: true });
       }
@@ -370,30 +376,56 @@ export default function DashboardPage() {
 
   const handlePropertySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const totalUnits = Number(newProperty.totalUnits);
+    const soldUnits = Number(newProperty.soldUnits);
+    if (
+      !Number.isSafeInteger(totalUnits) ||
+      totalUnits < 1 ||
+      totalUnits > 10000 ||
+      !Number.isSafeInteger(soldUnits) ||
+      soldUnits < 0 ||
+      soldUnits > totalUnits
+    ) {
+      toast.error("Enter a valid total and sold unit count. Sold units cannot exceed the total.");
+      return;
+    }
+
     try {
       const propertyData = {
         ...newProperty,
         price: Number(newProperty.price),
         bedrooms: Number(newProperty.bedrooms),
+        totalUnits,
+        soldUnits,
+        status: soldUnits === totalUnits
+          ? 'sold'
+          : newProperty.status === 'sold'
+            ? 'available'
+            : newProperty.status,
         features: newProperty.features.split(',').map(s => s.trim()).filter(Boolean),
         createdAt: serverTimestamp(),
       };
 
       if (editingProperty) {
         await updateDoc(doc(db, "properties", editingProperty.id), propertyData);
+        setProperties((currentProperties) => currentProperties.map((property) => (
+          property.id === editingProperty.id
+            ? { ...property, ...propertyData, createdAt: property.createdAt }
+            : property
+        )));
         toast.success("Property updated archive");
       } else {
         await addDoc(collection(db, "properties"), propertyData);
+        setNewProperty({
+          title: '', projectId: '', estate: 'Ziy Estate', category: 'Semi-Detached Terrace (Luxury Plus)',
+          bedrooms: 0, description: '', location: 'FCT, Abuja',
+          images: [], price: 0, status: 'available', totalUnits: 1, soldUnits: 0, features: ''
+        });
         toast.success("Property added to registry");
       }
       
       setIsPropertyModelOpen(false);
       setEditingProperty(null);
-      setNewProperty({
-        title: '', projectId: '', estate: 'Ziy Estate', category: 'Semi-Detached Terrace (Luxury Plus)',
-        bedrooms: 0, description: '', location: 'FCT, Abuja',
-        images: [], price: 0, status: 'available', features: ''
-      });
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, "properties");
     }
@@ -410,9 +442,12 @@ export default function DashboardPage() {
   };
 
   const startEditProperty = (prop: any) => {
+    const inventory = getPropertyInventory(prop);
     setEditingProperty(prop);
     setNewProperty({
       ...prop,
+      totalUnits: inventory?.totalUnits ?? 0,
+      soldUnits: inventory?.soldUnits ?? 0,
       images: prop.images || [],
       features: prop.features?.join(', ') || ''
     });
@@ -577,25 +612,38 @@ export default function DashboardPage() {
 
           {/* Stats Bar */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-            {view === 'inquiries' ? [
+            {(view === 'inquiries' ? [
               { label: 'Total Inquiries', value: inquiries.length, trend: 'Contact Registry' },
               { label: 'Pending', value: inquiries.filter(i => !i.treated).length, trend: 'Awaiting Action' },
               { label: 'Treated', value: inquiries.filter(i => i.treated).length, trend: 'Resolved Queries' },
               { label: 'Partnerships', value: inquiries.filter(i => i.subject === 'Partnership').length, trend: 'Capital/Allies' },
-            ].map((stat, i) => (
-              <div key={i} className="bg-white p-6 border border-brand-line shadow-sm space-y-4">
-                <div className="flex justify-between items-start">
-                  <span className="text-[9px] uppercase font-bold tracking-[0.2em] opacity-30">{stat.label}</span>
-                  <span className="text-[8px] uppercase font-bold text-brand-gold px-2 py-0.5 bg-brand-gold/5">{stat.trend}</span>
-                </div>
-                <div className="text-4xl font-serif italic text-brand-ink">{stat.value}</div>
-              </div>
-            )) : [
-              { label: 'Total Request', value: applications.length, trend: 'Operational' },
-              { label: 'Pending', value: applications.filter(a => a.status === 'pending').length, trend: 'Awaiting Action' },
-              { label: 'Approved', value: applications.filter(a => a.status === 'approved' || a.status === 'verified').length, trend: 'Authorized' },
-              { label: 'Inventory', value: properties.length, trend: 'Available Units' },
-            ].map((stat, i) => (
+              ] : view === 'properties' ? [
+                {
+                  label: 'Property Listings',
+                  value: properties.length,
+                  trend: 'Managed Inventory'
+                },
+                {
+                  label: 'Total Units',
+                  value: properties.reduce((sum, property) => sum + (getPropertyInventory(property)?.totalUnits ?? 0), 0),
+                  trend: 'Across Listings'
+                },
+                {
+                  label: 'Bought',
+                  value: properties.reduce((sum, property) => sum + (getPropertyInventory(property)?.soldUnits ?? 0), 0),
+                  trend: 'Marked Sold'
+                },
+                {
+                  label: 'Remaining',
+                  value: properties.reduce((sum, property) => sum + (getPropertyInventory(property)?.availableUnits ?? 0), 0),
+                  trend: 'Available Units'
+                },
+              ] : [
+                { label: 'Total Request', value: applications.length, trend: 'Operational' },
+                { label: 'Pending', value: applications.filter(a => a.status === 'pending').length, trend: 'Awaiting Action' },
+                { label: 'Approved', value: applications.filter(a => a.status === 'approved' || a.status === 'verified').length, trend: 'Authorized' },
+                { label: 'Inventory', value: properties.length, trend: 'Property Listings' },
+              ]).map((stat, i) => (
               <div key={i} className="bg-white p-6 border border-brand-line shadow-sm space-y-4">
                 <div className="flex justify-between items-start">
                   <span className="text-[9px] uppercase font-bold tracking-[0.2em] opacity-30">{stat.label}</span>
@@ -653,7 +701,7 @@ export default function DashboardPage() {
                         setNewProperty({
                           title: '', projectId: '', estate: 'Ziy Estate', category: 'Semi-Detached Terrace (Luxury)',
                           bedrooms: 0, description: '', location: 'FCT, Abuja',
-                          images: [], price: 0, status: 'available', features: ''
+                          images: [], price: 0, status: 'available', totalUnits: 1, soldUnits: 0, features: ''
                         });
                         setIsPropertyModelOpen(true);
                       }
@@ -760,37 +808,46 @@ export default function DashboardPage() {
                         <th className="p-6">Unit Label</th>
                         <th className="p-6">Estate / Class</th>
                         <th className="p-6">Valuation</th>
+                        <th className="p-6">Sold / Remaining</th>
                         <th className="p-6">Status</th>
                         <th className="p-6 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-brand-line">
-                      {properties.map((prop) => (
-                        <tr key={prop.id} className="hover:bg-brand-muted/30 transition-colors">
-                          <td className="p-6 font-bold text-brand-ink text-sm uppercase">{prop.title}</td>
-                          <td className="p-6">
-                            <div className="flex flex-col gap-1">
-                              <span className="text-[10px] font-bold text-brand-ink uppercase tracking-widest">{prop.estate}</span>
-                              <span className="text-[9px] text-brand-ink/40 uppercase tracking-widest leading-none">{prop.category}</span>
-                            </div>
-                          </td>
-                          <td className="p-6 font-mono font-bold text-xs">₦{prop.price?.toLocaleString()}</td>
-                          <td className="p-6">
-                            <Badge variant="outline" className={cn(
-                              "rounded-none text-[8px] uppercase tracking-widest px-3 border-brand-line",
-                              prop.status === 'available' ? "bg-emerald-50 text-emerald-600" : "bg-black/5"
-                            )}>
-                              {prop.status}
-                            </Badge>
-                          </td>
-                          <td className="p-6 text-right">
-                            <div className="flex justify-end gap-2 text-brand-ink/40">
-                              <button onClick={() => startEditProperty(prop)} className="p-2 hover:bg-black/5 hover:text-brand-ink rounded transition-all"><Pencil size={16} /></button>
-                              <button onClick={() => deleteProperty(prop.id)} className="p-2 hover:bg-red-50 hover:text-red-500 rounded transition-all"><Trash2 size={16} /></button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                      {properties.map((prop) => {
+                        const inventory = getPropertyInventory(prop);
+                        return (
+                          <tr key={prop.id} className="hover:bg-brand-muted/30 transition-colors">
+                            <td className="p-6 font-bold text-brand-ink text-sm uppercase">{prop.title}</td>
+                            <td className="p-6">
+                              <div className="flex flex-col gap-1">
+                                <span className="text-[10px] font-bold text-brand-ink uppercase tracking-widest">{prop.estate}</span>
+                                <span className="text-[9px] text-brand-ink/40 uppercase tracking-widest leading-none">{prop.category}</span>
+                              </div>
+                            </td>
+                            <td className="p-6 font-mono font-bold text-xs">₦{prop.price?.toLocaleString()}</td>
+                            <td className="p-6 text-xs text-brand-ink/70">
+                              {inventory
+                                ? `${inventory.soldUnits} sold / ${inventory.totalUnits} total · ${inventory.availableUnits} left`
+                                : 'Inventory needs review'}
+                            </td>
+                            <td className="p-6">
+                              <Badge variant="outline" className={cn(
+                                "rounded-none text-[8px] uppercase tracking-widest px-3 border-brand-line",
+                                prop.status === 'available' ? "bg-emerald-50 text-emerald-600" : "bg-black/5"
+                              )}>
+                                {prop.status}
+                              </Badge>
+                            </td>
+                            <td className="p-6 text-right">
+                              <div className="flex justify-end gap-2 text-brand-ink/40">
+                                <button onClick={() => startEditProperty(prop)} className="p-2 hover:bg-black/5 hover:text-brand-ink rounded transition-all"><Pencil size={16} /></button>
+                                <button onClick={() => deleteProperty(prop.id)} className="p-2 hover:bg-red-50 hover:text-red-500 rounded transition-all"><Trash2 size={16} /></button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </motion.div>
@@ -1236,6 +1293,11 @@ export default function DashboardPage() {
                 <div className="mb-10 text-center">
                   <span className="text-[10px] uppercase tracking-[0.4em] text-black/40 mb-4 block">Asset Registration</span>
                   <h3 className="text-4xl font-serif italic">{editingProperty ? "Re-index Unit" : "Register New Unit"}</h3>
+                  {editingProperty && !getPropertyInventory(editingProperty) && (
+                    <p className="mt-4 text-sm text-brand-ink/65">
+                      Set the actual total and sold unit counts before saving this listing.
+                    </p>
+                  )}
                 </div>
                 
                 <form onSubmit={handlePropertySubmit} className="grid grid-cols-2 gap-6">
@@ -1306,6 +1368,35 @@ export default function DashboardPage() {
                       type="number"
                       value={newProperty.bedrooms}
                       onChange={e => setNewProperty({...newProperty, bedrooms: Number(e.target.value)})}
+                      className="bg-white border-brand-line rounded-none h-12"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] uppercase tracking-widest opacity-40">Total Units</Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      max={10000}
+                      step={1}
+                      required
+                      placeholder="Set total"
+                      value={newProperty.totalUnits || ''}
+                      onChange={e => setNewProperty({...newProperty, totalUnits: Number(e.target.value)})}
+                      className="bg-white border-brand-line rounded-none h-12"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] uppercase tracking-widest opacity-40">Units Bought</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={newProperty.totalUnits}
+                      step={1}
+                      required
+                      value={newProperty.soldUnits}
+                      onChange={e => setNewProperty({...newProperty, soldUnits: Number(e.target.value)})}
                       className="bg-white border-brand-line rounded-none h-12"
                     />
                   </div>

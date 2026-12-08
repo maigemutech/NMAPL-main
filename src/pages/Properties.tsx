@@ -122,10 +122,6 @@ export default function PropertiesPage() {
         {filteredProperties.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
             {filteredProperties.map((p, index) => {
-              const propertiesLeft = allProperties.filter(
-                property => property.estate === p.estate && property.category === p.category && property.status === "available"
-              ).length;
-
               return (
                 <motion.div
                   key={p.id}
@@ -134,7 +130,7 @@ export default function PropertiesPage() {
                   transition={{ delay: index * 0.05 }}
                   className="h-full"
                 >
-                  <PropertyCard property={p} availableCount={propertiesLeft} />
+                  <PropertyCard property={p} />
                 </motion.div>
               );
             })}

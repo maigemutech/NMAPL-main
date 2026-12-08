@@ -55,7 +55,13 @@ service cloud.firestore {
     function isValidProperty(data) {
       return data.keys().hasAll(['title', 'estate', 'category', 'price', 'status']) &&
              data.title is string && data.title.size() <= 200 &&
-             data.status in ['available', 'pending', 'sold'];
+             data.status in ['available', 'pending', 'sold'] &&
+             (!data.keys().hasAny(['totalUnits', 'soldUnits']) ||
+              (data.keys().hasAll(['totalUnits', 'soldUnits']) &&
+               data.totalUnits is int && data.totalUnits >= 1 && data.totalUnits <= 10000 &&
+               data.soldUnits is int && data.soldUnits >= 0 && data.soldUnits <= data.totalUnits &&
+               ((data.status == 'sold' && data.soldUnits == data.totalUnits) ||
+                (data.status != 'sold' && data.soldUnits < data.totalUnits))));
     }
 
     function isValidApplication(data) {

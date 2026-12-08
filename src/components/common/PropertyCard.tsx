@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Building2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { getPropertyInventory } from '@/lib/propertyInventory';
+import { PropertyAvailability } from '@/components/common/PropertyAvailability';
 
 type PropertyCardData = {
   id: string;
@@ -9,14 +11,18 @@ type PropertyCardData = {
   category?: string;
   images?: string[];
   price?: number;
+  status?: 'available' | 'pending' | 'sold';
+  totalUnits?: number;
+  soldUnits?: number;
 };
 
 type PropertyCardProps = {
   property: PropertyCardData;
-  availableCount?: number;
 };
 
-export function PropertyCard({ property, availableCount }: PropertyCardProps) {
+export function PropertyCard({ property }: PropertyCardProps) {
+  const inventory = getPropertyInventory(property);
+
   return (
     <article className="group h-full border border-brand-line bg-white">
       <Link to={`/properties/${property.id}`} className="flex h-full flex-col">
@@ -67,10 +73,16 @@ export function PropertyCard({ property, availableCount }: PropertyCardProps) {
                 {property.price != null ? `₦${property.price.toLocaleString()}` : 'Contact for price'}
               </span>
             </div>
-            {availableCount !== undefined && (
+            {inventory ? (
+              <PropertyAvailability
+                compact
+                totalUnits={inventory.totalUnits}
+                soldUnits={inventory.soldUnits}
+              />
+            ) : (
               <div className="flex items-center justify-between text-sm text-brand-ink/65">
-                <span>Available</span>
-                <span className="font-semibold text-brand-ink">{availableCount}</span>
+                <span>Availability</span>
+                <span className="font-semibold text-brand-ink">Confirming</span>
               </div>
             )}
           </div>

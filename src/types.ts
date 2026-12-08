@@ -54,6 +54,8 @@ export interface Property {
   images: string[];
   price: number;
   status: PropertyStatus;
+  totalUnits?: number;
+  soldUnits?: number;
   features: string[];
   createdAt: string;
 }

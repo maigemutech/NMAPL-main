@@ -11,7 +11,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { db, handleFirestoreError, OperationType, auth } from "@/lib/firebase";
-import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot } from "firebase/firestore";
+import { getPropertyInventory } from "@/lib/propertyInventory";
+import { PropertyAvailability } from "@/components/common/PropertyAvailability";
+import { collection, addDoc, doc, getDocFromServer, serverTimestamp, query, orderBy, onSnapshot } from "firebase/firestore";
 import { Building2, ChevronRight, ArrowLeft, Check, Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -63,13 +65,27 @@ export default function ApplicationPage() {
   });
 
   const allProperties = properties;
+  const availableProperties = allProperties.filter((property) => {
+    const inventory = getPropertyInventory(property);
+    return inventory !== null && inventory.availableUnits > 0;
+  });
 
   const selectedPropertyId = watch("propertyId");
   const selectedProperty = allProperties.find(p => p.id === selectedPropertyId);
+  const selectedInventory = selectedProperty ? getPropertyInventory(selectedProperty) : null;
 
   const onSubmit = async (data: ApplicationForm) => {
     setIsSubmitting(true);
     try {
+      const propertySnapshot = await getDocFromServer(doc(db, "properties", data.propertyId));
+      const inventory = propertySnapshot.exists()
+        ? getPropertyInventory(propertySnapshot.data())
+        : null;
+      if (!inventory || inventory.availableUnits === 0) {
+        toast.error("This property is no longer available. Please select another property.");
+        return;
+      }
+
       const { fullName, email, phone, gender, stateOfOrigin, address, propertyId, paymentPlan } = data;
       
       const docRef = await addDoc(collection(db, "applications"), {
@@ -244,11 +260,19 @@ export default function ApplicationPage() {
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent className="rounded-none border-brand-line text-sm">
-                          {allProperties.map(p => (
-                            <SelectItem key={p.id} value={p.id}>{p.title} — {p.estate}</SelectItem>
-                          ))}
+                          {availableProperties.map(p => {
+                            const inventory = getPropertyInventory(p);
+                            return (
+                              <SelectItem key={p.id} value={p.id}>
+                                {p.title} — {p.estate} ({inventory?.availableUnits} available)
+                              </SelectItem>
+                            );
+                          })}
                         </SelectContent>
                       </Select>
+                      {availableProperties.length === 0 && (
+                        <p className="text-sm text-brand-ink/65">No properties currently have available units.</p>
+                      )}
                       {errors.propertyId && <p className="text-xs text-red-600">{errors.propertyId.message}</p>}
                     </div>
 
@@ -310,6 +334,15 @@ export default function ApplicationPage() {
                             {selectedProperty.price != null ? `₦${selectedProperty.price.toLocaleString()}` : 'Contact for price'}
                           </span>
                         </div>
+                        {selectedInventory ? (
+                          <PropertyAvailability
+                            compact
+                            totalUnits={selectedInventory.totalUnits}
+                            soldUnits={selectedInventory.soldUnits}
+                          />
+                        ) : (
+                          <p className="text-sm text-brand-ink/60">Availability unconfirmed</p>
+                        )}
                       </div>
                     ) : <p className="text-sm text-brand-ink/65">Select a property to see its summary.</p>}
                   </div>
