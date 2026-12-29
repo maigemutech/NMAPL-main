@@ -1,5 +1,7 @@
 import { motion } from 'motion/react';
 import { PageHeader } from '@/components/common/PageHeader';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 
 const DIRECTORS = [
   {
@@ -60,6 +62,35 @@ export default function AboutPage() {
             <p className="text-base text-brand-ink/75 leading-relaxed">
               Our mission is not just to meet the housing gap in Abuja and Nigeria by providing "functional luxury" homes, but to also be a timeless landmark and reference for functionality, quality, beauty, and sustainability.
             </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-6 md:px-12 py-20 md:py-28 border-b border-brand-line">
+        <div className="max-w-7xl mx-auto">
+          <div className="mb-12">
+            <span className="text-xs uppercase tracking-[0.2em] text-brand-gold font-bold">About NMA Properties</span>
+            <h2 className="mt-5 text-4xl md:text-5xl font-serif font-bold tracking-tight text-brand-ink">Know our company.</h2>
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 border border-brand-line">
+            {[
+              { title: 'Our Values', description: 'The principles that guide our decisions and relationships.', path: '/about/values' },
+              { title: 'Who We Are', description: 'Our background, affiliation, vision, and mission.', path: '/about/who-we-are' },
+              { title: 'What We Do', description: 'Development, property management, and transaction services.', path: '/about/what-we-do' },
+              { title: 'What We Have', description: 'Completed, ongoing, and upcoming development information.', path: '/about/what-we-have' },
+            ].map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                className="group border-b md:border-b-0 md:border-r last:border-r-0 border-brand-line p-8 md:p-10 space-y-6 hover:bg-brand-muted transition-colors"
+              >
+                <h3 className="text-2xl font-serif font-bold text-brand-ink">{item.title}</h3>
+                <p className="text-sm text-brand-ink/65 leading-relaxed">{item.description}</p>
+                <span className="inline-flex items-center gap-3 text-xs uppercase tracking-[0.12em] font-bold text-brand-gold">
+                  Explore <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

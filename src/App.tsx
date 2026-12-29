@@ -17,6 +17,7 @@ import DashboardPage from '@/pages/Dashboard';
 import AboutPage from '@/pages/About';
 import ContactPage from '@/pages/Contact';
 import PoliciesPage from '@/pages/Policies';
+import AboutPages from '@/pages/AboutPages';
 import PlaceholderPage from '@/pages/Placeholder';
 import { Toaster } from '@/components/ui/sonner';
 import { useEffect } from 'react';
@@ -47,6 +48,7 @@ function AppContent() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/about/:section" element={<AboutPages />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/terms" element={<PoliciesPage />} />
           <Route path="/privacy" element={<PoliciesPage />} />
