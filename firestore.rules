@@ -65,21 +65,24 @@ service cloud.firestore {
     }
 
     function isValidApplication(data) {
-      return data.keys().hasAll(['applicationNumber', 'propertyId', 'paymentPlan', 'status', 'createdAt', 'personalInfo']) &&
+      return data.keys().hasAll(['applicationNumber', 'propertyId', 'paymentPlan', 'status', 'createdAt', 'personalInfo', 'termsAccepted', 'privacyAccepted']) &&
              data.applicationNumber is string &&
              data.status in ['pending', 'verified', 'approved', 'rejected'] &&
              data.personalInfo.email is string &&
+             data.termsAccepted is bool && data.termsAccepted == true &&
+             data.privacyAccepted is bool && data.privacyAccepted == true &&
              data.createdAt is timestamp;
     }
 
     function isValidContact(data) {
-      return data.keys().hasAll(['name', 'email', 'phone', 'subject', 'message', 'createdAt']) &&
-             data.keys().size() == 6 &&
+      return data.keys().hasAll(['name', 'email', 'phone', 'subject', 'message', 'privacyAccepted', 'createdAt']) &&
+             data.keys().size() == 7 &&
              data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
              data.email is string && data.email.size() > 0 && data.email.size() <= 100 &&
              data.phone is string && data.phone.size() > 0 && data.phone.size() <= 30 &&
              data.subject is string && data.subject.size() > 0 && data.subject.size() <= 200 &&
              data.message is string && data.message.size() > 0 && data.message.size() <= 5000 &&
+             data.privacyAccepted is bool && data.privacyAccepted == true &&
              data.createdAt is timestamp;
     }
 

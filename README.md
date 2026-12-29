@@ -1,19 +1,20 @@
-# NMA Properties
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-NMA Properties is a responsive real-estate website and administration portal for NMA Properties Management Ltd. It showcases projects and properties, accepts property applications and customer inquiries, tracks property inventory, and provides staff and administrator tools.
+# Run and deploy your AI Studio app
 
-## Features
+This contains everything you need to run your app locally.
 
-- Public project and property listings
-- Project and property detail pages
-- Unit availability and sales inventory
-- Property application form with Terms and Privacy consent
-- Contact form with Privacy Policy consent
-- Terms and Conditions and Privacy Policy pages
-- Firebase email/password and Google authentication
-- Role-based staff and administrator dashboard
-- Application and inquiry management
-- Project, property, and user management
-- Cloudinary image and document uploads
-- Firestore-backed data with security rules
+View your app in AI Studio: https://ai.studio/apps/e853d1fa-e7d6-407d-89f7-0080aae0ace8
 
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
