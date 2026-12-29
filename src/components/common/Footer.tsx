@@ -47,8 +47,8 @@ export function Footer() {
           <div className="space-y-6">
             <span className="text-xs uppercase tracking-[0.15em] font-bold text-brand-gold block border-b border-brand-line pb-2">Information</span>
             <ul className="space-y-3 text-sm font-medium">
-              <li><Link to="/contact" className="text-brand-ink/50 hover:text-brand-gold transition-colors">Terms of Use</Link></li>
-              <li><Link to="/about" className="text-brand-ink/50 hover:text-brand-gold transition-colors">Privacy Policy</Link></li>
+              <li><Link to="/terms" className="text-brand-ink/50 hover:text-brand-gold transition-colors">Terms and Conditions</Link></li>
+              <li><Link to="/privacy" className="text-brand-ink/50 hover:text-brand-gold transition-colors">Privacy Policy</Link></li>
               <li><Link to="/contact" className="text-brand-ink/50 hover:text-brand-gold transition-colors">Contact Us</Link></li>
               <li className="pt-2"><Link to="/login" className="text-brand-gold hover:text-brand-ink transition-colors border border-brand-gold/30 px-3 py-1 inline-block">Admin Portal</Link></li>
             </ul>

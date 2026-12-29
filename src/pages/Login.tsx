@@ -2,7 +2,7 @@ import * as React from "react";
 import { useState } from "react";
 import { auth } from "@/lib/firebase";
 import { signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword } from "firebase/auth";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -139,6 +139,10 @@ export default function LoginPage() {
           >
             ← Return to Home
           </button>
+          <div className="flex justify-center gap-4 text-[9px] uppercase tracking-[0.12em] font-bold">
+            <Link to="/terms" className="text-brand-gold hover:text-brand-ink">Terms</Link>
+            <Link to="/privacy" className="text-brand-gold hover:text-brand-ink">Privacy</Link>
+          </div>
           <div className="flex flex-col gap-1">
             <span className="text-[9px] uppercase tracking-[0.2em] font-bold opacity-30 italic leading-loose">
              <br />

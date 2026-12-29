@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,6 +23,7 @@ const contactSchema = z.object({
     .regex(/^\+?[0-9]+$/, "Phone number must contain only numbers"),
   subject: z.string().min(1, "Please select an inquiry subject"),
   message: z.string().min(10, "Message must be at least 10 characters"),
+  privacyAccepted: z.boolean().refine((value) => value, "Please accept the Privacy Policy"),
 });
 
 type ContactFormValues = z.infer<typeof contactSchema>;
@@ -45,6 +47,7 @@ export default function Contact() {
       phone: "",
       subject: "",
       message: "",
+      privacyAccepted: false,
     }
   });
 
@@ -57,6 +60,7 @@ export default function Contact() {
         phone: data.phone,
         subject: data.subject,
         message: data.message,
+        privacyAccepted: data.privacyAccepted,
         createdAt: serverTimestamp(),
       });
       toast.success("Message sent successfully. We will get back to you soon.");
@@ -247,6 +251,24 @@ export default function Contact() {
                 />
                 {errors.message && <p className="text-xs text-red-600">{errors.message.message}</p>}
               </div>
+
+              <label htmlFor="privacyAccepted" className="flex items-start gap-3 text-sm leading-relaxed text-brand-ink/75 cursor-pointer">
+                <input
+                  id="privacyAccepted"
+                  type="checkbox"
+                  {...register("privacyAccepted")}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-brand-ink"
+                />
+                <span>
+                  I consent to the processing of my information as described in the{" "}
+                  <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 text-brand-gold">
+                    Privacy Policy
+                  </Link>.
+                </span>
+              </label>
+              {errors.privacyAccepted && (
+                <p className="text-xs text-red-600">{errors.privacyAccepted.message}</p>
+              )}
 
               <Button 
                 type="submit" 

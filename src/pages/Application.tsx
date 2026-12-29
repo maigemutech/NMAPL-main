@@ -99,6 +99,8 @@ export default function ApplicationPage() {
           stateOfOrigin,
           address
         },
+        termsAccepted: true,
+        privacyAccepted: true,
         userId: auth.currentUser?.uid || null,
         status: "pending",
         applicationNumber: `NMA-${Math.floor(100000 + Math.random() * 900000)}`,
@@ -363,7 +365,16 @@ export default function ApplicationPage() {
                         }}
                         className="mt-0.5 h-4 w-4 shrink-0 accent-brand-ink"
                       />
-                      <span>I have read and agree to the Terms and Conditions.</span>
+                      <span>
+                        I have read and agree to the{" "}
+                        <Link to="/terms" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 text-brand-gold">
+                          Terms and Conditions
+                        </Link>{" "}
+                        and{" "}
+                        <Link to="/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 text-brand-gold">
+                          Privacy Policy
+                        </Link>.
+                      </span>
                     </label>
                     {termsError && <p id="terms-error" className="pl-7 text-xs text-red-600">Please accept the Terms and Conditions to continue.</p>}
                   </div>
