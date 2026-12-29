@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Building2, Menu, X, Home, Info, Briefcase, Phone } from 'lucide-react';
+import { Building2, Menu, X, Home, Info, Briefcase, Phone, ChevronDown } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
@@ -7,14 +7,22 @@ import logo from '@/images/logo.jpeg';
 
 const navLinks = [
   { name: 'Home', path: '/', icon: Home },
-  { name: 'About', path: '/about', icon: Info },
   { name: 'Properties', path: '/properties', icon: Building2 },
   { name: 'Projects', path: '/projects', icon: Briefcase },
   { name: 'Contact', path: '/contact', icon: Phone },
 ];
 
+const aboutLinks = [
+  { name: 'Overview', path: '/about' },
+  { name: 'Our Values', path: '/about/values' },
+  { name: 'Who We Are', path: '/about/who-we-are' },
+  { name: 'What We Do', path: '/about/what-we-do' },
+  { name: 'What We Have', path: '/about/what-we-have' },
+];
+
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
 
@@ -25,6 +33,11 @@ export function Navbar() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    setIsOpen(false);
+    setAboutOpen(false);
+  }, [location.pathname]);
 
   return (
     <nav
@@ -45,7 +58,64 @@ export function Navbar() {
 
         {/* Desktop Nav */}
         <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 text-xs uppercase tracking-[0.12em] font-bold lg:flex xl:gap-10">
-          {navLinks.map((link) => (
+          <Link
+            to="/"
+            className={cn(
+              'transition-all hover:text-brand-gold',
+              location.pathname === '/'
+                ? 'text-brand-ink border-b-2 border-brand-gold pb-1'
+                : 'text-brand-ink/40'
+            )}
+          >
+            Home
+          </Link>
+
+          <div
+            className="relative"
+            onMouseEnter={() => setAboutOpen(true)}
+            onMouseLeave={() => setAboutOpen(false)}
+          >
+            <button
+              type="button"
+              aria-expanded={aboutOpen}
+              onClick={() => setAboutOpen((open) => !open)}
+              className={cn(
+                'flex items-center gap-1 transition-all hover:text-brand-gold',
+                location.pathname === '/about' || location.pathname.startsWith('/about/')
+                  ? 'text-brand-ink border-b-2 border-brand-gold pb-1'
+                  : 'text-brand-ink/40'
+              )}
+            >
+              About
+              <ChevronDown size={12} className={cn('transition-transform', aboutOpen && 'rotate-180')} />
+            </button>
+            <AnimatePresence>
+              {aboutOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 8 }}
+                  className="absolute left-1/2 top-full mt-4 w-56 -translate-x-1/2 border border-brand-line bg-white p-2 shadow-xl"
+                >
+                  {aboutLinks.map((link) => (
+                    <Link
+                      key={link.path}
+                      to={link.path}
+                      onClick={() => setAboutOpen(false)}
+                      className={cn(
+                        'block px-4 py-3 text-[11px] normal-case tracking-normal transition-colors hover:bg-brand-muted hover:text-brand-gold',
+                        location.pathname === link.path ? 'text-brand-gold' : 'text-brand-ink/70'
+                      )}
+                    >
+                      {link.name}
+                    </Link>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {navLinks.slice(1).map((link) => (
             <Link
               key={link.path}
               to={link.path}
@@ -82,7 +152,65 @@ export function Navbar() {
             exit={{ opacity: 0, y: -20 }}
             className="absolute top-full left-0 right-0 bg-white shadow-xl p-6 flex flex-col gap-2 border-t border-gray-100 lg:hidden"
           >
-            {navLinks.map((link) => (
+            <Link
+              to="/"
+              onClick={() => setIsOpen(false)}
+              className={cn(
+                'flex items-center gap-3 p-3 min-h-12 rounded-xl transition-colors text-sm',
+                location.pathname === '/'
+                  ? 'bg-emerald-50 text-emerald-700'
+                  : 'text-gray-600 hover:bg-gray-50'
+              )}
+            >
+              <Home size={20} />
+              <span className="font-medium">Home</span>
+            </Link>
+
+            <div className="rounded-xl">
+              <button
+                type="button"
+                aria-expanded={aboutOpen}
+                onClick={() => setAboutOpen((open) => !open)}
+                className={cn(
+                  'flex w-full items-center justify-between gap-3 p-3 min-h-12 rounded-xl transition-colors text-sm',
+                  location.pathname === '/about' || location.pathname.startsWith('/about/')
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'text-gray-600 hover:bg-gray-50'
+                )}
+              >
+                <span className="flex items-center gap-3">
+                  <Info size={20} />
+                  <span className="font-medium">About</span>
+                </span>
+                <ChevronDown size={16} className={cn('transition-transform', aboutOpen && 'rotate-180')} />
+              </button>
+              <AnimatePresence>
+                {aboutOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="overflow-hidden pl-11"
+                  >
+                    {aboutLinks.map((link) => (
+                      <Link
+                        key={link.path}
+                        to={link.path}
+                        onClick={() => setIsOpen(false)}
+                        className={cn(
+                          'block py-2.5 text-sm',
+                          location.pathname === link.path ? 'font-bold text-brand-gold' : 'text-gray-600'
+                        )}
+                      >
+                        {link.name}
+                      </Link>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {navLinks.slice(1).map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
