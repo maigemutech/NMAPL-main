@@ -1,7 +1,19 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
-import { getFirestore, doc, getDocFromServer, initializeFirestore } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import { doc, getDocFromServer, initializeFirestore } from 'firebase/firestore';
+import staticFirebaseConfig from '../../firebase-applet-config.json';
+
+const firebaseConfig = {
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || staticFirebaseConfig.projectId,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || staticFirebaseConfig.appId,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || staticFirebaseConfig.apiKey,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || staticFirebaseConfig.authDomain,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || staticFirebaseConfig.storageBucket,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || staticFirebaseConfig.messagingSenderId,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || staticFirebaseConfig.measurementId,
+};
+const firestoreDatabaseId =
+  import.meta.env.VITE_FIREBASE_DATABASE_ID || staticFirebaseConfig.firestoreDatabaseId || '(default)';
 
 const app = initializeApp(firebaseConfig);
 // Initializing firestore with specific settings to handle connectivity issues in sandboxed environments
@@ -10,7 +22,7 @@ export const db = initializeFirestore(app, {
   // Using a specific host can sometimes help with discovery in restrictive environments
   host: "firestore.googleapis.com",
   ssl: true,
-}, firebaseConfig.firestoreDatabaseId);
+}, firestoreDatabaseId);
 export const auth = getAuth();
 
 async function testConnection() {
