@@ -27,6 +27,22 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   const onUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const allowedTypes = new Set([
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ]);
+    const maxBytes = 10 * 1024 * 1024;
+    if (!allowedTypes.has(file.type)) {
+      toast.error("Only PDF, DOC, and DOCX files are accepted.");
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+    if (file.size > maxBytes) {
+      toast.error("The file must be 10 MB or smaller.");
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
 
     if (!cloudName || !uploadPreset) {
       toast.error("Cloudinary configuration missing. Please check environment variables.");
@@ -54,8 +70,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       const data = await response.json();
       onChange(data.secure_url);
       toast.success("File uploaded successfully");
-    } catch (error) {
-      console.error("Cloudinary Upload Error:", error);
+    } catch {
       toast.error("Failed to upload file");
     } finally {
       setLoading(false);

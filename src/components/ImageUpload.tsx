@@ -27,6 +27,21 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
   const onUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
+    const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+    const maxBytes = 5 * 1024 * 1024;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (!allowedTypes.has(file.type)) {
+        toast.error("Only JPEG, PNG, and WebP images are accepted.");
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        return;
+      }
+      if (file.size > maxBytes) {
+        toast.error("Each image must be 5 MB or smaller.");
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        return;
+      }
+    }
 
     if (!cloudName || !uploadPreset) {
       toast.error("Cloudinary configuration missing. Please check environment variables.");
@@ -61,8 +76,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
 
       onChange(uploadedUrls);
       toast.success("Images uploaded successfully");
-    } catch (error) {
-      console.error("Cloudinary Upload Error:", error);
+    } catch {
       toast.error("Failed to upload images");
     } finally {
       setLoading(false);

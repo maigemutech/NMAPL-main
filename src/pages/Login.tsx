@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useState } from "react";
 import { auth } from "@/lib/firebase";
-import { signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword } from "firebase/auth";
+import { sendPasswordResetEmail, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword } from "firebase/auth";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,20 +27,18 @@ export default function LoginPage() {
       toast.error("Please enter a valid email address");
       return;
     }
+    if (password.length < 12) {
+      toast.error("Password must be at least 12 characters.");
+      return;
+    }
 
     setIsLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
       toast.success("Login Successful");
       navigate("/dashboard");
-    } catch (error: any) {
-      console.error(error);
-      const errorMessage = error.code === 'auth/user-not-found' 
-        ? "Account not found. Contact administrator." 
-        : error.code === 'auth/wrong-password'
-        ? "Incorrect password."
-        : "Authentication Failed";
-      toast.error(errorMessage);
+    } catch {
+      toast.error("Authentication failed. Check your credentials and try again.");
     } finally {
       setIsLoading(false);
     }
@@ -53,11 +51,24 @@ export default function LoginPage() {
       await signInWithPopup(auth, provider);
       toast.success("Login Successful");
       navigate("/dashboard");
-    } catch (error) {
-      console.error(error);
+    } catch {
       toast.error("Authentication Failed");
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      toast.error("Enter a valid email address before requesting a reset.");
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      toast.success("If an account exists for that address, reset instructions have been sent.");
+    } catch {
+      toast.error("Unable to process the password reset request.");
     }
   };
 
@@ -113,6 +124,14 @@ export default function LoginPage() {
             {isLoading ? "Validating..." : "Authorize Access"}
           </button>
         </form>
+
+        <button
+          type="button"
+          onClick={handlePasswordReset}
+          className="w-full text-[10px] uppercase tracking-[0.2em] font-bold text-brand-gold hover:text-brand-ink"
+        >
+          Reset password
+        </button>
 
         <div className="relative py-6">
           <div className="absolute inset-0 flex items-center">

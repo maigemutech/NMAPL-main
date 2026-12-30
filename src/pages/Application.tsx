@@ -77,6 +77,11 @@ export default function ApplicationPage() {
   const onSubmit = async (data: ApplicationForm) => {
     setIsSubmitting(true);
     try {
+      if (!auth.currentUser) {
+        toast.error("Please sign in before submitting an application.");
+        navigate("/login");
+        return;
+      }
       const propertySnapshot = await getDocFromServer(doc(db, "properties", data.propertyId));
       const inventory = propertySnapshot.exists()
         ? getPropertyInventory(propertySnapshot.data())

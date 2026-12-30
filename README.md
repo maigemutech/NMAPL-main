@@ -15,7 +15,7 @@ NMA Properties is a responsive real-estate website and administration portal for
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 24.12 or newer
 - npm 10 or newer
 - A Firebase project with Authentication and Cloud Firestore enabled
 - A Cloudinary account for dashboard uploads
@@ -35,7 +35,7 @@ NMA Properties is a responsive real-estate website and administration portal for
    Copy-Item .env.example .env.local
    ```
 
-3. Update `.env.local` with the deployed Firebase web configuration and Cloudinary values. The repository also includes `firebase-applet-config.json` as a local fallback.
+3. Update `.env.local` with the deployed Firebase web configuration and Cloudinary values. Never add private service-account credentials to Vite variables.
 
 4. Start the application:
 
@@ -113,6 +113,28 @@ Never place private service-account credentials or server-only secrets in `VITE_
 - Enable Firebase App Check when its providers are configured for the project.
 - Review public listing and dashboard role assumptions before accepting real customer data.
 - Remove or rotate credentials that have been exposed outside the intended environment.
+
+## Production security configuration
+
+- Deploy Firestore rules with `npx firebase-tools deploy --only firestore:rules`.
+- Require HTTPS and HSTS at the hosting edge. Firebase Hosting provides TLS; redirects and security headers are configured in `firebase.json`.
+- Configure Firebase Authentication password policy, MFA, authorized domains, and email enumeration protection in Firebase Console.
+- Assign staff/admin access through custom authentication claims or `users/{uid}.role`. Do not grant administrative access by email address.
+- Enable App Check for Firebase services and configure an appropriate reCAPTCHA provider for public forms.
+- Configure Cloudinary upload presets as signed/allowlisted where supported. Browser uploads must be limited to approved MIME types and sizes.
+- Keep private Firebase Admin credentials and backup credentials outside the repository and CI logs.
+
+## Database backups
+
+Use the Google Cloud CLI with Workload Identity or a least-privilege service account:
+
+```powershell
+$env:FIRESTORE_PROJECT_ID="your-project-id"
+$env:FIRESTORE_BACKUP_BUCKET="gs://your-backup-bucket/firestore"
+.\scripts\backup-firestore.ps1
+```
+
+Schedule the script daily from a protected CI or Google Cloud scheduler job. Configure bucket retention/lifecycle rules and encryption with a CMEK key where required. Before production use, perform a controlled restore to a non-production Firebase project and document the evidence. Deleting or overwriting existing user data is not performed by this repository.
 
 ## Project structure
 

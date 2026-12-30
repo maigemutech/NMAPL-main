@@ -142,8 +142,7 @@ export default function DashboardPage() {
       }
 
       toast.success("Migration complete: Cloud archives are now in sync", { id: "seed" });
-    } catch (error) {
-      console.error(error);
+    } catch {
       toast.error("Migration failed. Access restricted.");
     }
   };
@@ -161,14 +160,20 @@ export default function DashboardPage() {
         // Check if user is an admin or staff from the users collection
         const userDoc = await getDoc(doc(db, "users", user.uid));
         
-        let role = 'staff'; 
-        if (user.email === 'salimshehu@gmail.com') {
-          role = 'admin';
+        let role = 'staff';
+        const token = await user.getIdTokenResult();
+        if (typeof token.claims.role === 'string') {
+          role = token.claims.role;
         } else if (userDoc.exists()) {
           role = userDoc.data()?.role;
         } else {
           toast.error("Unauthorized: Role not assigned.");
-          auth.signOut();
+          await auth.signOut();
+          return;
+        }
+        if (role !== 'admin' && role !== 'staff') {
+          toast.error("Unauthorized role.");
+          await auth.signOut();
           return;
         }
 
@@ -237,8 +242,7 @@ export default function DashboardPage() {
           }
         });
 
-      } catch (error) {
-        console.error("Error setting up dashboard:", error);
+      } catch {
         toast.error("Failed to load dashboard data");
         setLoading(false);
       }

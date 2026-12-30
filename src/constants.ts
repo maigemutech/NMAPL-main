@@ -1,5 +1,4 @@
 import { Property, Estate } from './types';
-
 export const ESTATES: Estate[] = [];
 
 /*
