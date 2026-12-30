@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Building2, Menu, X, Home, Info, Briefcase, Phone, ChevronDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import { db, handleFirestoreError, OperationType } from '@/lib/firebase';
 import logo from '@/images/logo.jpeg';
@@ -41,8 +41,7 @@ export function Navbar() {
   useEffect(() => {
     const propertiesQuery = query(
       collection(db, 'properties'),
-      orderBy('createdAt', 'desc'),
-      limit(12)
+      orderBy('createdAt', 'desc')
     );
     const unsubscribeProperties = onSnapshot(propertiesQuery, (snapshot) => {
       setProperties(snapshot.docs.map((propertyDoc) => ({
@@ -55,8 +54,7 @@ export function Navbar() {
 
     const projectsQuery = query(
       collection(db, 'projects'),
-      orderBy('createdAt', 'desc'),
-      limit(12)
+      orderBy('createdAt', 'desc')
     );
     const unsubscribeProjects = onSnapshot(projectsQuery, (snapshot) => {
       setProjects(snapshot.docs.map((projectDoc) => ({
