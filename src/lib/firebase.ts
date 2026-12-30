@@ -3,15 +3,15 @@ import { browserSessionPersistence, getAuth, setPersistence } from 'firebase/aut
 import { initializeFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'gen-lang-client-0978124683',
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:1062645597910:web:a2b5e3c7beda20cc10ab77',
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyC6ca_fkhvUx4IQ39-roZk7_5HT_lq21Z4',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'gen-lang-client-0978124683.firebaseapp.com',
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'gen-lang-client-0978124683.firebasestorage.app',
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '1062645597910',
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || undefined,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
-const firestoreDatabaseId = import.meta.env.VITE_FIREBASE_DATABASE_ID || 'ai-studio-e853d1fa-e7d6-407d-89f7-0080aae0ace8';
+const firestoreDatabaseId = import.meta.env.VITE_FIREBASE_DATABASE_ID || '(default)';
 
 export const firebaseEnvironmentConfigured = Boolean(
   firebaseConfig.projectId &&
