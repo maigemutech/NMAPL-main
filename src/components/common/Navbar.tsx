@@ -187,7 +187,7 @@ export function Navbar() {
                   >
                     View All Properties
                   </Link>
-                  {properties.map((property) => (
+                  {properties.slice(0, 3).map((property) => (
                     <Link
                       key={property.id}
                       to={`/properties/${property.id}`}
@@ -244,7 +244,7 @@ export function Navbar() {
                   >
                     View All Projects
                   </Link>
-                  {projects.map((project) => (
+                  {projects.slice(0, 3).map((project) => (
                     <Link
                       key={project.id}
                       to={`/projects/${project.id}`}
@@ -353,7 +353,7 @@ export function Navbar() {
             {propertiesOpen && (
               <div className="max-h-72 overflow-y-auto pl-11">
                 <Link to="/properties" onClick={closeAllMenus} className="block py-2.5 text-sm font-bold text-brand-gold">View All Properties</Link>
-                {properties.map((property) => (
+                {properties.slice(0, 3).map((property) => (
                   <Link key={property.id} to={`/properties/${property.id}`} onClick={closeAllMenus} className="block py-2.5 text-sm text-gray-600">
                     {property.title || 'Untitled Property'}
                   </Link>
@@ -382,7 +382,7 @@ export function Navbar() {
             {projectsOpen && (
               <div className="max-h-72 overflow-y-auto pl-11">
                 <Link to="/projects" onClick={closeAllMenus} className="block py-2.5 text-sm font-bold text-brand-gold">View All Projects</Link>
-                {projects.map((project) => (
+                {projects.slice(0, 3).map((project) => (
                   <Link key={project.id} to={`/projects/${project.id}`} onClick={closeAllMenus} className="block py-2.5 text-sm text-gray-600">
                     {project.name || 'Untitled Project'}
                   </Link>
