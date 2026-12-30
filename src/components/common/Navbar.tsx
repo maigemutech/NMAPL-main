@@ -115,10 +115,10 @@ export function Navbar() {
             onMouseEnter={() => setAboutOpen(true)}
             onMouseLeave={() => setAboutOpen(false)}
           >
-            <button
-              type="button"
+            <Link
+              to="/about"
               aria-expanded={aboutOpen}
-              onClick={() => setAboutOpen((open) => !open)}
+              onClick={() => setAboutOpen(false)}
               className={cn(
                 'flex items-center gap-1 transition-all hover:text-brand-gold',
                 location.pathname === '/about' || location.pathname.startsWith('/about/')
@@ -128,7 +128,7 @@ export function Navbar() {
             >
               About
               <ChevronDown size={12} className={cn('transition-transform', aboutOpen && 'rotate-180')} />
-            </button>
+            </Link>
             <AnimatePresence>
               {aboutOpen && (
                 <motion.div
@@ -160,10 +160,10 @@ export function Navbar() {
             onMouseEnter={() => setPropertiesOpen(true)}
             onMouseLeave={() => setPropertiesOpen(false)}
           >
-            <button
-              type="button"
+            <Link
+              to="/properties"
               aria-expanded={propertiesOpen}
-              onClick={() => setPropertiesOpen((open) => !open)}
+              onClick={() => setPropertiesOpen(false)}
               className={cn(
                 'flex items-center gap-1 transition-all hover:text-brand-gold',
                 location.pathname === '/properties' || location.pathname.startsWith('/properties/')
@@ -173,7 +173,7 @@ export function Navbar() {
             >
               Properties
               <ChevronDown size={12} className={cn('transition-transform', propertiesOpen && 'rotate-180')} />
-            </button>
+            </Link>
             <AnimatePresence>
               {propertiesOpen && (
                 <motion.div
@@ -217,10 +217,10 @@ export function Navbar() {
             onMouseEnter={() => setProjectsOpen(true)}
             onMouseLeave={() => setProjectsOpen(false)}
           >
-            <button
-              type="button"
+            <Link
+              to="/projects"
               aria-expanded={projectsOpen}
-              onClick={() => setProjectsOpen((open) => !open)}
+              onClick={() => setProjectsOpen(false)}
               className={cn(
                 'flex items-center gap-1 transition-all hover:text-brand-gold',
                 location.pathname === '/projects' || location.pathname.startsWith('/projects/')
@@ -230,7 +230,7 @@ export function Navbar() {
             >
               Projects
               <ChevronDown size={12} className={cn('transition-transform', projectsOpen && 'rotate-180')} />
-            </button>
+            </Link>
             <AnimatePresence>
               {projectsOpen && (
                 <motion.div
@@ -306,14 +306,24 @@ export function Navbar() {
               <span className="font-medium">Home</span>
             </Link>
 
-            <button
-              type="button"
-              onClick={() => setAboutOpen((open) => !open)}
-              className="flex w-full items-center justify-between p-3 min-h-12 rounded-xl text-sm text-gray-600"
-            >
-              <span className="flex items-center gap-3"><Info size={20} />About</span>
-              <ChevronDown size={16} className={cn('transition-transform', aboutOpen && 'rotate-180')} />
-            </button>
+            <div className="flex items-center justify-between rounded-xl">
+              <Link
+                to="/about"
+                onClick={closeAllMenus}
+                className="flex flex-1 items-center gap-3 p-3 min-h-12 text-sm text-gray-600"
+              >
+                <Info size={20} />
+                <span className="font-medium">About</span>
+              </Link>
+              <button
+                type="button"
+                aria-expanded={aboutOpen}
+                onClick={() => setAboutOpen((open) => !open)}
+                className="p-3 text-gray-600"
+              >
+                <ChevronDown size={16} className={cn('transition-transform', aboutOpen && 'rotate-180')} />
+              </button>
+            </div>
             {aboutOpen && (
               <div className="pl-11">
                 {aboutLinks.map((link) => (
@@ -324,14 +334,24 @@ export function Navbar() {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={() => setPropertiesOpen((open) => !open)}
-              className="flex w-full items-center justify-between p-3 min-h-12 rounded-xl text-sm text-gray-600"
-            >
-              <span className="flex items-center gap-3"><Building2 size={20} />Properties</span>
-              <ChevronDown size={16} className={cn('transition-transform', propertiesOpen && 'rotate-180')} />
-            </button>
+            <div className="flex items-center justify-between rounded-xl">
+              <Link
+                to="/properties"
+                onClick={closeAllMenus}
+                className="flex flex-1 items-center gap-3 p-3 min-h-12 text-sm text-gray-600"
+              >
+                <Building2 size={20} />
+                <span className="font-medium">Properties</span>
+              </Link>
+              <button
+                type="button"
+                aria-expanded={propertiesOpen}
+                onClick={() => setPropertiesOpen((open) => !open)}
+                className="p-3 text-gray-600"
+              >
+                <ChevronDown size={16} className={cn('transition-transform', propertiesOpen && 'rotate-180')} />
+              </button>
+            </div>
             {propertiesOpen && (
               <div className="max-h-72 overflow-y-auto pl-11">
                 <Link to="/properties" onClick={closeAllMenus} className="block py-2.5 text-sm font-bold text-brand-gold">View All Properties</Link>
@@ -343,14 +363,24 @@ export function Navbar() {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={() => setProjectsOpen((open) => !open)}
-              className="flex w-full items-center justify-between p-3 min-h-12 rounded-xl text-sm text-gray-600"
-            >
-              <span className="flex items-center gap-3"><Briefcase size={20} />Projects</span>
-              <ChevronDown size={16} className={cn('transition-transform', projectsOpen && 'rotate-180')} />
-            </button>
+            <div className="flex items-center justify-between rounded-xl">
+              <Link
+                to="/projects"
+                onClick={closeAllMenus}
+                className="flex flex-1 items-center gap-3 p-3 min-h-12 text-sm text-gray-600"
+              >
+                <Briefcase size={20} />
+                <span className="font-medium">Projects</span>
+              </Link>
+              <button
+                type="button"
+                aria-expanded={projectsOpen}
+                onClick={() => setProjectsOpen((open) => !open)}
+                className="p-3 text-gray-600"
+              >
+                <ChevronDown size={16} className={cn('transition-transform', projectsOpen && 'rotate-180')} />
+              </button>
+            </div>
             {projectsOpen && (
               <div className="max-h-72 overflow-y-auto pl-11">
                 <Link to="/projects" onClick={closeAllMenus} className="block py-2.5 text-sm font-bold text-brand-gold">View All Projects</Link>
