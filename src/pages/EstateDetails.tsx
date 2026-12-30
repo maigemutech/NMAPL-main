@@ -158,6 +158,31 @@ export default function EstateDetailsPage() {
         </div>
       </section>
 
+      {/* Live Construction Feed */}
+      <section className="px-6 md:px-12 py-20 md:py-32 border-b border-brand-line bg-white">
+        <div className="max-w-screen-2xl mx-auto">
+          <div className="mb-10 md:mb-14">
+            <span className="text-xs uppercase tracking-[0.2em] text-brand-ink/60 font-bold block mb-6">Project Updates</span>
+            <h2 className="text-3xl md:text-6xl font-serif font-bold leading-tight tracking-tighter text-brand-ink">
+              Live Construction Feed.
+            </h2>
+          </div>
+          <div className="border border-brand-line overflow-hidden rounded-xl shadow-xl bg-brand-muted">
+            <iframe
+              src="https://dandalee.com/embed/projects/f90f879f-daa2-4e55-a003-fb9f0041733b/cameras?key=dk_pub_test_UYmYdsDlSghgwcmLunPF9Umnho8ZYaSl"
+              width="100%"
+              height="540"
+              className="block w-full h-[540px] max-md:h-[420px]"
+              style={{ border: 0, borderRadius: 12, overflow: 'hidden' }}
+              allow="fullscreen; autoplay"
+              loading="lazy"
+              title="Live Construction Feed powered by Dandalee"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      </section>
+
       {/* Facilities & Amenities Section */}
       {estate.amenities && estate.amenities.length > 0 && (
         <section className="px-6 md:px-12 py-20 md:py-32 bg-brand-ink text-white">
