@@ -20,17 +20,28 @@ export const firebaseEnvironmentConfigured = Boolean(
   firebaseConfig.authDomain
 );
 
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(
+  firebaseEnvironmentConfigured
+    ? firebaseConfig
+    : {
+        projectId: 'nmapl-unconfigured',
+        appId: '1:000000000000:web:0000000000000000000000',
+        apiKey: 'nmapl-unconfigured',
+        authDomain: 'nmapl-unconfigured.firebaseapp.com',
+      }
+);
 export const db = initializeFirestore(app, {
   experimentalForceLongPolling: true,
   host: "firestore.googleapis.com",
   ssl: true,
 }, firestoreDatabaseId);
-export const auth = getAuth();
+export const auth = firebaseEnvironmentConfigured ? getAuth() : null;
 
-void setPersistence(auth, browserSessionPersistence).catch(() => {
-  // Authentication remains protected by Firebase even if persistence cannot be configured.
-});
+if (auth) {
+  void setPersistence(auth, browserSessionPersistence).catch(() => {
+    // Authentication remains protected by Firebase even if persistence cannot be configured.
+  });
+}
 
 export enum OperationType {
   CREATE = 'create',

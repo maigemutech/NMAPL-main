@@ -1,6 +1,6 @@
 import * as React from "react";
 import { useState } from "react";
-import { auth } from "@/lib/firebase";
+import { auth, firebaseEnvironmentConfigured } from "@/lib/firebase";
 import { sendPasswordResetEmail, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword } from "firebase/auth";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,10 @@ export default function LoginPage() {
 
   const handleEmailLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!firebaseEnvironmentConfigured || !auth) {
+      toast.error("Admin authentication is not configured.");
+      return;
+    }
     if (!email || !password) {
       toast.error("Please fill in all fields");
       return;
@@ -45,6 +49,10 @@ export default function LoginPage() {
   };
 
   const handleGoogleLogin = async () => {
+    if (!firebaseEnvironmentConfigured || !auth) {
+      toast.error("Admin authentication is not configured.");
+      return;
+    }
     setIsLoading(true);
     const provider = new GoogleAuthProvider();
     try {
@@ -59,6 +67,10 @@ export default function LoginPage() {
   };
 
   const handlePasswordReset = async () => {
+    if (!firebaseEnvironmentConfigured || !auth) {
+      toast.error("Admin authentication is not configured.");
+      return;
+    }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       toast.error("Enter a valid email address before requesting a reset.");

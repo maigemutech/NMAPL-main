@@ -22,7 +22,7 @@ import PlaceholderPage from '@/pages/Placeholder';
 import { Toaster } from '@/components/ui/sonner';
 import { useEffect, useState } from 'react';
 import { SidebarProvider } from '@/context/SidebarContext';
-import { auth, db } from '@/lib/firebase';
+import { auth, db, firebaseEnvironmentConfigured } from '@/lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 
@@ -40,6 +40,10 @@ function ProtectedDashboard() {
   const [status, setStatus] = useState<'loading' | 'authorized' | 'denied'>('loading');
 
   useEffect(() => {
+    if (!firebaseEnvironmentConfigured || !auth) {
+      setStatus('denied');
+      return;
+    }
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (!user) {
         setStatus('denied');
